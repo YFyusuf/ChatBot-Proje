@@ -1,0 +1,93 @@
+<section class="settings-page">
+
+  <div class="page-header">
+    <div class="header-content">
+      <span class="header-badge">⚙️ Management</span>
+      <h1 class="page-title">Store Settings</h1>
+      <p class="page-description">Configure your store's commerce and notification preferences.</p>
+    </div>
+    @if (saved()) {
+    <div class="saved-toast">✅ Settings saved successfully!</div>
+    }
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn" [class.active]="activeTab() === 'commerce'" (click)="setTab('commerce')">Commerce</button>
+    <button class="tab-btn" [class.active]="activeTab() === 'notifications'" (click)="setTab('notifications')">Notifications</button>
+  </div>
+
+  <div class="settings-body">
+
+    <!-- Commerce Tab -->
+    @if (activeTab() === 'commerce') {
+    <div class="settings-section">
+      <h3 class="section-title">Commerce Settings</h3>
+      <p class="section-desc">These values are saved and used across the store.</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Free Shipping Threshold (₺)</label>
+          <p class="field-desc">Orders above this amount get free shipping.</p>
+          <input type="number" [(ngModel)]="settings.freeShippingThreshold" class="form-input" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Tax Rate (%)</label>
+          <p class="field-desc">Applied to all product prices at checkout.</p>
+          <input type="number" [(ngModel)]="settings.taxRate" class="form-input" min="0" max="100" />
+        </div>
+      </div>
+    </div>
+    }
+
+    <!-- Notifications Tab -->
+    @if (activeTab() === 'notifications') {
+    <div class="settings-section">
+      <h3 class="section-title">Notification Preferences</h3>
+      <p class="section-desc">Choose which alerts you want to receive. Saved to your browser.</p>
+      <div class="toggles-list">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Email Notifications</span>
+            <span class="toggle-desc">Receive general updates via email</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.emailNotifications" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Order Alerts</span>
+            <span class="toggle-desc">Get notified when a new order is placed</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.orderAlerts" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Low Stock Alerts</span>
+            <span class="toggle-desc">Alert when product stock runs low</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.lowStockAlerts" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+    }
+
+    <div class="save-row">
+      <button class="save-btn" (click)="saveSettings()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        Save Changes
+      </button>
+    </div>
+  </div>
+
+</section>

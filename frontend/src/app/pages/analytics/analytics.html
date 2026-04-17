@@ -1,0 +1,153 @@
+<section class="analytics-page">
+
+  <!-- ════════════════════════════════════════════════════════════
+       ADMIN VIEW
+  ════════════════════════════════════════════════════════════ -->
+  @if (auth.isAdmin()) {
+
+  <div class="page-header">
+    <div class="header-content">
+      <span class="header-badge">Platform Analytics</span>
+      <h1 class="page-title">Revenue Analytics</h1>
+      <p class="page-description">Top revenue-generating categories across the entire platform.</p>
+    </div>
+  </div>
+
+  @if (loading) {
+  <div class="loading-state"><div class="spinner"></div><p>Loading analytics...</p></div>
+  }
+  @if (error) {
+  <div class="error-state"><p>{{ error }}</p></div>
+  }
+
+  @if (!loading && !error) {
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3 class="chart-card-title">Revenue by Category</h3>
+      <div class="bar-chart-container">
+        <canvas baseChart [data]="barChartData" [options]="barChartOptions" [type]="'bar'"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h3 class="chart-card-title">Revenue Distribution</h3>
+      <div class="pie-chart-container">
+        <canvas baseChart [data]="pieChartData" [options]="pieChartOptions" [type]="'pie'"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <h3 class="chart-card-title">Category Breakdown</h3>
+    <table class="analytics-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Category</th>
+          <th>Total Revenue</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cat of topRevenueCategories; track cat.product_category_name_english; let i = $index) {
+        <tr>
+          <td class="rank-cell">{{ i + 1 }}</td>
+          <td>{{ cat.product_category_name_english.replaceAll('_', ' ') }}</td>
+          <td class="revenue-cell">{{ cat.total_revenue | number:'1.2-2' }} ₺</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+
+  }
+
+  <!-- ════════════════════════════════════════════════════════════
+       USER VIEW
+  ════════════════════════════════════════════════════════════ -->
+  @if (!auth.isAdmin()) {
+
+  <div class="page-header">
+    <div class="header-content">
+      <span class="header-badge">My Analytics</span>
+      <h1 class="page-title">My Shopping Analytics</h1>
+      <p class="page-description">A breakdown of your cart and spending habits.</p>
+    </div>
+  </div>
+
+  <!-- User Summary Cards -->
+  <div class="user-summary-grid">
+    <div class="summary-card">
+      <span class="summary-label">Total Items</span>
+      <span class="summary-value purple">{{ userTotalItems }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Cart Total</span>
+      <span class="summary-value green">{{ userTotalSpend | currency:'₺':'symbol':'1.2-2' }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Unique Products</span>
+      <span class="summary-value blue">{{ userUniqueProducts }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Categories</span>
+      <span class="summary-value orange">{{ userCategoryBreakdown.length }}</span>
+    </div>
+  </div>
+
+  @if (userCategoryBreakdown.length === 0) {
+  <div class="user-empty-state">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.3">
+      <path d="M18 20V10M12 20V4M6 20v-6" />
+    </svg>
+    <h3>No data yet</h3>
+    <p>Add items to your cart to see your personal analytics.</p>
+  </div>
+  } @else {
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3 class="chart-card-title">Spending by Category</h3>
+      <div class="bar-chart-container">
+        <canvas baseChart [data]="userBarData" [options]="barChartOptions" [type]="'bar'"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h3 class="chart-card-title">Category Distribution</h3>
+      <div class="pie-chart-container">
+        <canvas baseChart [data]="userPieData" [options]="pieChartOptions" [type]="'pie'"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Category Table -->
+  <div class="table-card">
+    <h3 class="chart-card-title">My Spending Breakdown</h3>
+    <table class="analytics-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Category</th>
+          <th>Items</th>
+          <th>Total Spent</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cat of userCategoryBreakdown; track cat.category; let i = $index) {
+        <tr>
+          <td class="rank-cell">{{ i + 1 }}</td>
+          <td>{{ cat.category }}</td>
+          <td>{{ cat.count }}</td>
+          <td class="revenue-cell">{{ cat.total | currency:'₺':'symbol':'1.2-2' }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  }
+
+  }
+
+</section>

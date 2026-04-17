@@ -1,0 +1,85 @@
+<section class="reviews-page">
+
+  <div class="page-header">
+    <div class="header-content">
+      <span class="header-badge">⭐ Management</span>
+      <h1 class="page-title">Reviews</h1>
+      <p class="page-description">Monitor and manage customer product reviews.</p>
+    </div>
+    @if (!loading()) {
+    <div class="avg-rating-card">
+      <span class="avg-value">{{ avgRating }}</span>
+      <div class="avg-stars">
+        @for (s of getStars(avgRating); track $index) {
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15" stroke-width="1">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+        }
+      </div>
+      <span class="avg-label">Average Rating</span>
+    </div>
+    }
+  </div>
+
+  <!-- Rating Filter -->
+  @if (!loading()) {
+  <div class="rating-filters">
+    <span class="filter-label">Filter by rating:</span>
+    @for (r of [5,4,3,2,1]; track r) {
+    <button class="rating-filter-btn" [class.active]="filterRating() === r" (click)="setRatingFilter(r)">
+      {{ r }}
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15" stroke-width="1">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>
+    </button>
+    }
+    @if (filterRating() !== 0) {
+    <button class="clear-filter-btn" (click)="setRatingFilter(0)">Clear</button>
+    }
+  </div>
+  }
+
+  @if (loading()) {
+  <div class="loading-state"><div class="spinner"></div><p>Loading reviews...</p></div>
+  }
+  @if (error()) {
+  <div class="error-state"><p>{{ error() }}</p></div>
+  }
+
+  @if (!loading() && !error()) {
+  <div class="reviews-grid">
+    @for (review of filtered; track review.review_id) {
+    <div class="review-card">
+      <div class="review-header">
+        <div class="reviewer-avatar">{{ review.reviewer_name?.charAt(0)?.toUpperCase() || '?' }}</div>
+        <div class="reviewer-info">
+          <span class="reviewer-name">{{ review.reviewer_name || 'Anonymous' }}</span>
+          <span class="review-category">{{ review.category }}</span>
+        </div>
+        <div class="review-stars">
+          @for (s of getStars(review.rating); track $index) {
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15" stroke-width="1">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          }
+          @for (s of getEmptyStars(review.rating); track $index) {
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="1.5">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          }
+        </div>
+      </div>
+      <h4 class="review-title">{{ review.review_title }}</h4>
+      <p class="review-content">{{ review.review_content?.slice(0, 180) }}{{ (review.review_content?.length || 0) > 180 ? '…' : '' }}</p>
+      <div class="review-product">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+        </svg>
+        {{ review.product_name?.slice(0, 50) }}{{ (review.product_name?.length || 0) > 50 ? '…' : '' }}
+      </div>
+    </div>
+    }
+  </div>
+  }
+
+</section>

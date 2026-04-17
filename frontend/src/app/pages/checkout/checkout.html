@@ -1,0 +1,120 @@
+<section class="checkout-page">
+
+  <!-- Success State -->
+  @if (paymentSuccess()) {
+  <div class="success-card">
+    <div class="success-icon">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+    </div>
+    <h2 class="success-title">Payment Successful!</h2>
+    <p class="success-desc">Your order has been placed. Thank you for shopping with DataPulse.</p>
+    <div class="success-actions">
+      <a routerLink="/orders" class="btn-continue">View My Orders</a>
+      <a routerLink="/product-list" class="btn-secondary">Continue Shopping</a>
+    </div>
+  </div>
+  } @else {
+
+  <div class="checkout-layout">
+
+    <!-- Left: Order Summary -->
+    <div class="order-summary-panel">
+      <h2 class="panel-title">Order Summary</h2>
+
+      <div class="order-items">
+        @for (item of cart.items(); track item.id) {
+        <div class="order-item">
+          <span class="item-name">{{ item.name }}</span>
+          <span class="item-qty">×{{ item.quantity }}</span>
+          <span class="item-price">{{ item.price * item.quantity | currency: '₺' : 'symbol' : '1.2-2' }}</span>
+        </div>
+        }
+      </div>
+
+      <div class="summary-divider"></div>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span>{{ cart.subtotal() | currency: '₺' : 'symbol' : '1.2-2' }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <span [class.free]="cart.shippingCost() === 0">
+          @if (cart.shippingCost() === 0) { Free } @else { {{ cart.shippingCost() | currency: '₺' : 'symbol' : '1.2-2' }} }
+        </span>
+      </div>
+      <div class="summary-row total-row">
+        <span>Total</span>
+        <span class="total-amount">{{ cart.totalPrice() | currency: '₺' : 'symbol' : '1.2-2' }}</span>
+      </div>
+    </div>
+
+    <!-- Right: Payment Form -->
+    <div class="payment-panel">
+      <h2 class="panel-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+          <line x1="1" y1="10" x2="23" y2="10" />
+        </svg>
+        Payment Details
+      </h2>
+
+      <!-- Shimmer: yüklenirken gösterilir -->
+      @if (loading()) {
+      <div class="loading-placeholder">
+        <div class="shimmer-line"></div>
+        <div class="shimmer-line short"></div>
+      </div>
+      }
+
+      <!-- card-element her zaman DOM'da olmalı — Stripe mount için gerekli -->
+      <div class="stripe-field-wrap" [class.hidden-field]="loading()">
+        <label class="field-label">Card Information</label>
+        <div id="card-element" class="stripe-card-element"></div>
+      </div>
+
+      @if (errorMessage()) {
+      <div class="payment-error">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        {{ errorMessage() }}
+      </div>
+      }
+
+      @if (!loading()) {
+      <button class="btn-pay" (click)="submitPayment()" [disabled]="processing()">
+        @if (processing()) {
+        <span class="btn-spinner"></span> Processing...
+        } @else {
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="4" width="22" height="16" rx="2" /><line x1="1" y1="10" x2="23" y2="10" />
+        </svg>
+        Pay {{ cart.totalPrice() | currency: '₺' : 'symbol' : '1.2-2' }}
+        }
+      </button>
+
+      <div class="secure-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+        Secured by Stripe — your card details are never stored on our servers.
+      </div>
+      }
+
+      <a routerLink="/cart" class="back-link">← Back to Cart</a>
+    </div>
+
+  </div>
+  }
+
+</section>

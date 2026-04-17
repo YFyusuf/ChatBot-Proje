@@ -1,0 +1,274 @@
+<section class="dashboard-page" id="dashboard-page">
+
+  <!-- ════════════════════════════════════════════════════════════
+       ADMIN VIEW
+  ════════════════════════════════════════════════════════════ -->
+  @if (auth.isAdmin()) {
+
+  <div class="page-header">
+    <div class="header-content">
+      <span class="header-badge">Admin Overview</span>
+      <h1 class="page-title">Platform Dashboard</h1>
+      <p class="page-description">Real-time platform-wide performance and statistics.</p>
+    </div>
+  </div>
+
+  @if (loading) {
+  <div class="loading-center">
+    <div class="spinner"></div>
+  </div>
+  } @else {
+
+  <!-- Admin Stats Grid -->
+  <div class="stats-grid">
+    @for (stat of adminStats; track stat.title; let i = $index) {
+    <div class="stat-card" [style.animation-delay]="(i * 100) + 'ms'">
+      <div class="stat-header">
+        <div class="stat-icon-wrapper" [class]="stat.icon">
+          @switch (stat.icon) {
+          @case ('sales') {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+          }
+          @case ('users') {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          }
+          @case ('orders') {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+          </svg>
+          }
+          @case ('conversion') {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          }
+          }
+        </div>
+        <span class="stat-trend" [class.positive]="stat.isPositive" [class.negative]="!stat.isPositive">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            @if (stat.isPositive) {
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+            <polyline points="17 6 23 6 23 12" />
+            } @else {
+            <polyline points="23 18 13.5 8.5 8.5 13.5 1 6" />
+            <polyline points="17 18 23 18 23 12" />
+            }
+          </svg>
+        </span>
+      </div>
+      <div class="stat-info">
+        <h3 class="stat-title">{{ stat.title }}</h3>
+        <div class="stat-value">{{ stat.value }}
+          @if (stat.currency) { <span class="stat-currency">{{ stat.currency }}</span> }
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+
+  <!-- Admin Main Content -->
+  <div class="dashboard-content">
+    <div class="chart-section dashboard-card">
+      <div class="card-header">
+        <h2 class="card-title">Sales Volume</h2>
+      </div>
+      <div class="chart-container">
+        <svg viewBox="0 0 500 150" class="placeholder-chart" preserveAspectRatio="none">
+          <path
+            d="M0,150 L0,80 Q25,30 50,70 T100,50 T150,90 T200,40 T250,70 T300,20 T350,60 T400,30 T450,50 T500,20 L500,150 Z"
+            class="chart-area" />
+          <path
+            d="M0,80 Q25,30 50,70 T100,50 T150,90 T200,40 T250,70 T300,20 T350,60 T400,30 T450,50 T500,20"
+            class="chart-line" />
+        </svg>
+        <div class="chart-grid">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="orders-section dashboard-card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Orders</h2>
+        <button class="view-all-btn">View All</button>
+      </div>
+      <div class="table-container">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of recentOrders; track order.order_id) {
+            <tr>
+              <td class="order-id">#{{ order.order_id.slice(0, 8).toUpperCase() }}</td>
+              <td>{{ order.customer_id.slice(0, 8) }}</td>
+              <td class="order-date">{{ order.order_purchase_timestamp | date:'dd.MM.yyyy HH:mm' }}</td>
+              <td class="order-amount">{{ order.total_amount | currency:'TRY':'symbol':'1.2-2' }}</td>
+              <td>
+                <span class="status-badge"
+                  [class.completed]="order.order_status === 'delivered'"
+                  [class.pending]="order.order_status === 'processing' || order.order_status === 'created'"
+                  [class.shipped]="order.order_status === 'shipped'">
+                  {{ order.order_status }}
+                </span>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  } <!-- end !loading -->
+
+  }
+
+  <!-- ════════════════════════════════════════════════════════════
+       USER VIEW
+  ════════════════════════════════════════════════════════════ -->
+  @if (!auth.isAdmin()) {
+
+  <div class="page-header">
+    <div class="header-content">
+      <span class="header-badge">My Dashboard</span>
+      <h1 class="page-title">Welcome back, {{ auth.currentUser()?.firstName }}!</h1>
+      <p class="page-description">Here's a summary of your shopping activity.</p>
+    </div>
+  </div>
+
+  <!-- User Stats Grid -->
+  <div class="stats-grid">
+    @for (stat of userStats; track stat.title; let i = $index) {
+    <div class="stat-card" [style.animation-delay]="(i * 100) + 'ms'">
+      <div class="stat-header">
+        <div class="stat-icon-wrapper" [class]="stat.icon">
+          @switch (stat.icon) {
+          @case ('cart') {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+          </svg>
+          }
+          @case ('sales') {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+          }
+          @case ('analytics') {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 20V10M12 20V4M6 20v-6" />
+          </svg>
+          }
+          @case ('orders') {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="9" y="3" width="6" height="4" rx="1" />
+          </svg>
+          }
+          }
+        </div>
+      </div>
+      <div class="stat-info">
+        <h3 class="stat-title">{{ stat.title }}</h3>
+        <div class="stat-value">{{ stat.value }}</div>
+      </div>
+    </div>
+    }
+  </div>
+
+  <!-- User Main Content -->
+  <div class="dashboard-content">
+
+    <!-- Cart Items -->
+    <div class="chart-section dashboard-card">
+      <div class="card-header">
+        <h2 class="card-title">My Cart</h2>
+        @if (userCartItems.length > 0) {
+        <a routerLink="/cart" class="view-all-btn">View Cart</a>
+        }
+      </div>
+
+      @if (userCartItems.length === 0) {
+      <div class="user-empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"
+          opacity="0.35">
+          <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+        </svg>
+        <p>Your cart is empty</p>
+        <a routerLink="/product-list" class="user-shop-btn">Start Shopping</a>
+      </div>
+      } @else {
+      <div class="user-cart-list">
+        @for (item of userCartItems; track item.id) {
+        <div class="user-cart-row">
+          <div class="user-cart-info">
+            <span class="user-cart-name">{{ item.name }}</span>
+            <span class="user-cart-cat">{{ item.category }}</span>
+          </div>
+          <div class="user-cart-right">
+            <span class="user-cart-qty">×{{ item.quantity }}</span>
+            <span class="user-cart-price">{{ item.price * item.quantity | currency:'₺':'symbol':'1.2-2' }}</span>
+          </div>
+        </div>
+        }
+        <div class="user-cart-total-row">
+          <span>Total</span>
+          <span class="user-cart-total-val">{{ cart.totalPrice() | currency:'₺':'symbol':'1.2-2' }}</span>
+        </div>
+      </div>
+      }
+    </div>
+
+    <!-- Spending by Category -->
+    <div class="orders-section dashboard-card">
+      <div class="card-header">
+        <h2 class="card-title">Spending by Category</h2>
+      </div>
+
+      @if (userCategorySpending.length === 0) {
+      <div class="user-empty-state">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"
+          opacity="0.35">
+          <path d="M18 20V10M12 20V4M6 20v-6" />
+        </svg>
+        <p>No items in your cart yet.</p>
+      </div>
+      } @else {
+      <div class="category-breakdown">
+        @for (cat of userCategorySpending; track cat.category; let i = $index) {
+        <div class="cat-row">
+          <div class="cat-label-row">
+            <span class="cat-name">{{ cat.category }}</span>
+            <span class="cat-amount">{{ cat.total | currency:'₺':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="cat-bar-bg">
+            <div class="cat-bar-fill"
+              [style.width.%]="(cat.total / userCategorySpending[0].total) * 100"
+              [style.opacity]="1 - i * 0.12"></div>
+          </div>
+        </div>
+        }
+      </div>
+      }
+    </div>
+
+  </div>
+
+  }
+
+</section>

@@ -1,0 +1,88 @@
+<section class="customers-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <span class="header-badge">👥 Management</span>
+      <h1 class="page-title">Customers</h1>
+      <p class="page-description">Browse and manage your customer base.</p>
+    </div>
+    <div class="header-stats" *ngIf="!loading()">
+      <div class="stat-pill">
+        <span class="stat-pill-value">{{ customers().length }}</span>
+        <span class="stat-pill-label">Total Customers</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-bar-wrapper">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+    <input type="text" class="search-input" placeholder="Search by name or ID..." (input)="onSearch($event)" />
+  </div>
+
+  <!-- Loading -->
+  @if (loading()) {
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading customers...</p>
+  </div>
+  }
+
+  <!-- Error -->
+  @if (error()) {
+  <div class="error-state">
+    <p>{{ error() }}</p>
+  </div>
+  }
+
+  <!-- Table -->
+  @if (!loading() && !error()) {
+  <div class="table-wrapper">
+    <table class="customers-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Customer ID</th>
+          <th>Reviews</th>
+          <th>Avg. Rating</th>
+          <th>Total Spent</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (customer of filteredCustomers; track customer.customer_id) {
+        <tr>
+          <td class="customer-name-cell">
+            <div class="avatar">{{ getInitials(customer.customer_name) }}</div>
+            <span>{{ customer.customer_name }}</span>
+          </td>
+          <td class="id-cell">{{ customer.customer_id.slice(0, 12) }}...</td>
+          <td>{{ customer.review_count }}</td>
+          <td>
+            <div class="rating-cell">
+              <span class="rating-value">{{ customer.avg_rating | number:'1.1-1' }}</span>
+              <div class="mini-stars">
+                @for (s of getStars(customer.avg_rating); track $index) {
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15" stroke-width="1">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                }
+              </div>
+            </div>
+          </td>
+          <td class="spent-cell">₺{{ customer.total_spent | number:'1.2-2' }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    @if (filteredCustomers.length === 0) {
+    <div class="empty-search">No customers match your search.</div>
+    }
+  </div>
+  }
+
+</section>

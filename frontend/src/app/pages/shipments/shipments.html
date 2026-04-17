@@ -1,0 +1,80 @@
+<section class="shipments-page">
+
+  <div class="page-header">
+    <div class="header-content">
+      <span class="header-badge">🚚 Management</span>
+      <h1 class="page-title">Shipments</h1>
+      <p class="page-description">Track and manage all shipment records.</p>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  @if (!loading()) {
+  <div class="summary-cards">
+    <div class="summary-card delivered" (click)="setFilter('Delivered')" [class.active]="filterStatus() === 'Delivered'">
+      <span class="card-icon">✅</span>
+      <span class="card-value">{{ deliveredCount }}</span>
+      <span class="card-label">Delivered</span>
+    </div>
+    <div class="summary-card transit" (click)="setFilter('In Transit')" [class.active]="filterStatus() === 'In Transit'">
+      <span class="card-icon">🚛</span>
+      <span class="card-value">{{ inTransitCount }}</span>
+      <span class="card-label">In Transit</span>
+    </div>
+    <div class="summary-card processing" (click)="setFilter('Processing')" [class.active]="filterStatus() === 'Processing'">
+      <span class="card-icon">⏳</span>
+      <span class="card-value">{{ processingCount }}</span>
+      <span class="card-label">Processing</span>
+    </div>
+    <div class="summary-card all" (click)="setFilter('All')" [class.active]="filterStatus() === 'All'">
+      <span class="card-icon">📦</span>
+      <span class="card-value">{{ shipments().length }}</span>
+      <span class="card-label">All</span>
+    </div>
+  </div>
+  }
+
+  @if (loading()) {
+  <div class="loading-state"><div class="spinner"></div><p>Loading shipments...</p></div>
+  }
+
+  @if (error()) {
+  <div class="error-state"><p>{{ error() }}</p></div>
+  }
+
+  @if (!loading() && !error()) {
+  <div class="table-wrapper">
+    <table class="shipments-table">
+      <thead>
+        <tr>
+          <th>Shipment ID</th>
+          <th>Product</th>
+          <th>Customer</th>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of filtered; track s.shipment_id) {
+        <tr>
+          <td class="id-cell">#{{ s.shipment_id.slice(0, 8).toUpperCase() }}</td>
+          <td class="product-cell" [title]="s.product_name">{{ s.product_name.slice(0, 40) }}{{ s.product_name.length > 40 ? '…' : '' }}</td>
+          <td>{{ s.customer_name || 'N/A' }}</td>
+          <td><span class="category-tag">{{ s.category.replace('&', ' & ') }}</span></td>
+          <td class="amount-cell">₺{{ s.amount | number:'1.2-2' }}</td>
+          <td>
+            <span class="status-badge" [class.delivered]="s.status === 'Delivered'"
+              [class.transit]="s.status === 'In Transit'"
+              [class.processing]="s.status === 'Processing'">
+              {{ s.status }}
+            </span>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+
+</section>

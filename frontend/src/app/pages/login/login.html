@@ -1,0 +1,399 @@
+<section class="auth-page" id="auth-page">
+
+    <!-- ===== LEFT PANEL: Brand ===== -->
+    <div class="brand-panel" id="brand-panel">
+        <!-- Animated Gradient Background -->
+        <div class="gradient-bg"></div>
+
+        <!-- Floating Shapes -->
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+        </div>
+
+        <!-- Brand Content -->
+        <div class="brand-content">
+            <div class="brand-logo">
+                <span class="brand-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="white" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <span class="brand-name">Data<span class="brand-accent">Pulse</span></span>
+            </div>
+
+            <h1 class="brand-headline">
+                Verinin gücünü<br>
+                <span class="headline-gradient">keşfedin.</span>
+            </h1>
+            <p class="brand-tagline">
+                Yapay zeka destekli analitik platformu ile işletmenizi bir üst seviyeye taşıyın. Gerçek zamanlı veri,
+                akıllı öngörüler.
+            </p>
+
+            <!-- Stats -->
+            <div class="brand-stats">
+                <div class="stat-item">
+                    <span class="stat-number">12K+</span>
+                    <span class="stat-label">Aktif Kullanıcı</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number">98%</span>
+                    <span class="stat-label">Müşteri Memnuniyeti</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number">5M+</span>
+                    <span class="stat-label">Veri Noktası</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== RIGHT PANEL: Form ===== -->
+    <div class="form-panel" id="form-panel">
+        <div class="form-container">
+
+            <!-- Form Header -->
+            <div class="form-header" id="form-header">
+                <h2 class="form-title">
+                    {{ isRegisterMode() ? 'Hesap Oluştur' : 'Tekrar Hoş Geldiniz' }}
+                </h2>
+                <p class="form-subtitle">
+                    {{ isRegisterMode() ? 'DataPulse\'a katılarak hemen başlayın' : 'Hesabınıza giriş yaparak devam
+                    edin' }}
+                </p>
+            </div>
+
+            <!-- ===== LOGIN FORM ===== -->
+            @if (!isRegisterMode()) {
+            <form class="auth-form animate-form" [formGroup]="loginForm" (ngSubmit)="onLogin()" id="login-form">
+
+                <!-- Error Message -->
+                @if (loginError()) {
+                <div class="auth-error-alert">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>{{ loginError() }}</span>
+                </div>
+                }
+
+                <!-- Email -->
+                <div class="floating-group" [class.has-error]="lf['email'].invalid && lf['email'].touched"
+                    [class.has-value]="lf['email'].value">
+                    <input type="email" id="login-email" class="floating-input" formControlName="email" placeholder=" "
+                        autocomplete="email" />
+                    <label for="login-email" class="floating-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                            <polyline points="22,6 12,13 2,6" />
+                        </svg>
+                        E-posta Adresi
+                    </label>
+                    @if (lf['email'].invalid && lf['email'].touched) {
+                    <span class="error-msg">
+                        @if (lf['email'].errors?.['required']) { E-posta adresi gereklidir }
+                        @else if (lf['email'].errors?.['email']) { Geçerli bir e-posta adresi giriniz }
+                    </span>
+                    }
+                </div>
+
+                <!-- Password -->
+                <div class="floating-group" [class.has-error]="lf['password'].invalid && lf['password'].touched"
+                    [class.has-value]="lf['password'].value">
+                    <input [type]="showPassword() ? 'text' : 'password'" id="login-password" class="floating-input"
+                        formControlName="password" placeholder=" " autocomplete="current-password" />
+                    <label for="login-password" class="floating-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        Şifre
+                    </label>
+                    <button type="button" class="eye-toggle" (click)="togglePassword()" aria-label="Şifreyi göster">
+                        @if (showPassword()) {
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                        </svg>
+                        } @else {
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        }
+                    </button>
+                    @if (lf['password'].invalid && lf['password'].touched) {
+                    <span class="error-msg">
+                        @if (lf['password'].errors?.['required']) { Şifre gereklidir }
+                        @else if (lf['password'].errors?.['minlength']) { En az 6 karakter olmalıdır }
+                    </span>
+                    }
+                </div>
+
+                <!-- Options row -->
+                <div class="options-row">
+                    <label class="remember-check">
+                        <input type="checkbox" />
+                        <span class="check-box"></span>
+                        Beni hatırla
+                    </label>
+                    <a href="javascript:void(0)" class="forgot-link">Şifremi unuttum</a>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="submit-btn" id="login-submit" [class.loading]="isLoading()"
+                    [disabled]="isLoading()">
+                    @if (isLoading()) {
+                    <span class="spinner"></span>
+                    <span>Giriş yapılıyor…</span>
+                    } @else {
+                    <span>Giriş Yap</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                    }
+                </button>
+
+                <!-- Social divider -->
+                <div class="or-divider">
+                    <span class="or-line"></span>
+                    <span class="or-text">veya şununla devam et</span>
+                    <span class="or-line"></span>
+                </div>
+
+                <!-- Social buttons -->
+                <div class="social-row">
+                    <button type="button" class="social-btn" id="google-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24">
+                            <path
+                                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
+                                fill="#4285F4" />
+                            <path
+                                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                                fill="#34A853" />
+                            <path
+                                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                                fill="#FBBC05" />
+                            <path
+                                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                                fill="#EA4335" />
+                        </svg>
+                        Google
+                    </button>
+                    <button type="button" class="social-btn" id="github-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                        </svg>
+                        GitHub
+                    </button>
+                </div>
+            </form>
+            }
+
+            <!-- ===== REGISTER FORM ===== -->
+            @if (isRegisterMode()) {
+            <form class="auth-form animate-form" [formGroup]="registerForm" (ngSubmit)="onRegister()"
+                id="register-form">
+
+                <!-- Error Message -->
+                @if (registerError()) {
+                <div class="auth-error-alert">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>{{ registerError() }}</span>
+                </div>
+                }
+                <!-- First Name -->
+                <div class="floating-group" [class.has-error]="rf['firstName'].invalid && rf['firstName'].touched"
+                    [class.has-value]="rf['firstName'].value">
+                    <input type="text" id="reg-firstname" class="floating-input" formControlName="firstName" placeholder=" "
+                        autocomplete="given-name" />
+                    <label for="reg-firstname" class="floating-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        Ad
+                    </label>
+                    @if (rf['firstName'].invalid && rf['firstName'].touched) {
+                    <span class="error-msg">
+                        @if (rf['firstName'].errors?.['required']) { Ad gereklidir }
+                        @else if (rf['firstName'].errors?.['minlength']) { En az 2 karakter olmalıdır }
+                    </span>
+                    }
+                </div>
+
+                <!-- Last Name -->
+                <div class="floating-group" [class.has-error]="rf['lastName'].invalid && rf['lastName'].touched"
+                    [class.has-value]="rf['lastName'].value">
+                    <input type="text" id="reg-lastname" class="floating-input" formControlName="lastName" placeholder=" "
+                        autocomplete="family-name" />
+                    <label for="reg-lastname" class="floating-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        Soyad
+                    </label>
+                    @if (rf['lastName'].invalid && rf['lastName'].touched) {
+                    <span class="error-msg">
+                        @if (rf['lastName'].errors?.['required']) { Soyad gereklidir }
+                        @else if (rf['lastName'].errors?.['minlength']) { En az 2 karakter olmalıdır }
+                    </span>
+                    }
+                </div>
+
+                <!-- Email -->
+                <div class="floating-group" [class.has-error]="rf['email'].invalid && rf['email'].touched"
+                    [class.has-value]="rf['email'].value">
+                    <input type="email" id="reg-email" class="floating-input" formControlName="email" placeholder=" "
+                        autocomplete="email" />
+                    <label for="reg-email" class="floating-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                            <polyline points="22,6 12,13 2,6" />
+                        </svg>
+                        E-posta Adresi
+                    </label>
+                    @if (rf['email'].invalid && rf['email'].touched) {
+                    <span class="error-msg">
+                        @if (rf['email'].errors?.['required']) { E-posta adresi gereklidir }
+                        @else if (rf['email'].errors?.['email']) { Geçerli bir e-posta adresi giriniz }
+                    </span>
+                    }
+                </div>
+
+                <!-- Password -->
+                <div class="floating-group" [class.has-error]="rf['password'].invalid && rf['password'].touched"
+                    [class.has-value]="rf['password'].value">
+                    <input [type]="showPassword() ? 'text' : 'password'" id="reg-password" class="floating-input"
+                        formControlName="password" placeholder=" " autocomplete="new-password" />
+                    <label for="reg-password" class="floating-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        Şifre
+                    </label>
+                    <button type="button" class="eye-toggle" (click)="togglePassword()" aria-label="Şifreyi göster">
+                        @if (showPassword()) {
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                        </svg>
+                        } @else {
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        }
+                    </button>
+                    @if (rf['password'].invalid && rf['password'].touched) {
+                    <span class="error-msg">
+                        @if (rf['password'].errors?.['required']) { Şifre gereklidir }
+                        @else if (rf['password'].errors?.['minlength']) { En az 6 karakter olmalıdır }
+                    </span>
+                    }
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="floating-group"
+                    [class.has-error]="(rf['confirmPassword'].invalid || rf['confirmPassword'].errors?.['mismatch']) && rf['confirmPassword'].touched"
+                    [class.has-value]="rf['confirmPassword'].value">
+                    <input [type]="showConfirmPassword() ? 'text' : 'password'" id="reg-confirm" class="floating-input"
+                        formControlName="confirmPassword" placeholder=" " autocomplete="new-password" />
+                    <label for="reg-confirm" class="floating-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                        Şifre Tekrar
+                    </label>
+                    <button type="button" class="eye-toggle" (click)="toggleConfirmPassword()"
+                        aria-label="Şifreyi göster">
+                        @if (showConfirmPassword()) {
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                        </svg>
+                        } @else {
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        }
+                    </button>
+                    @if (rf['confirmPassword'].touched && (rf['confirmPassword'].errors?.['required'] ||
+                    rf['confirmPassword'].errors?.['mismatch'])) {
+                    <span class="error-msg">
+                        @if (rf['confirmPassword'].errors?.['required']) { Şifre tekrarı gereklidir }
+                        @else if (rf['confirmPassword'].errors?.['mismatch']) { Şifreler eşleşmiyor }
+                        @else if (rf['confirmPassword'].errors?.['minlength']) { En az 6 karakter olmalıdır }
+                    </span>
+                    }
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="submit-btn register-btn" id="register-submit" [class.loading]="isLoading()"
+                    [disabled]="isLoading()">
+                    @if (isLoading()) {
+                    <span class="spinner"></span>
+                    <span>Hesap oluşturuluyor…</span>
+                    } @else {
+                    <span>Kayıt Ol</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                        <circle cx="8.5" cy="7" r="4" />
+                        <line x1="20" y1="8" x2="20" y2="14" />
+                        <line x1="23" y1="11" x2="17" y2="11" />
+                    </svg>
+                    }
+                </button>
+            </form>
+            }
+
+            <!-- Toggle Mode -->
+            <p class="toggle-text" id="toggle-auth-mode">
+                @if (isRegisterMode()) {
+                Zaten bir hesabınız var mı?
+                <button type="button" class="toggle-btn" (click)="toggleMode()">Giriş Yap</button>
+                } @else {
+                Hesabınız yok mu?
+                <button type="button" class="toggle-btn" (click)="toggleMode()">Kayıt Ol</button>
+                }
+            </p>
+
+        </div>
+    </div>
+
+</section>

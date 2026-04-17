@@ -1,0 +1,163 @@
+<section class="chat-page" id="chat-page">
+
+    <header class="chat-header" id="chat-header">
+        <div class="header-left">
+            <div class="ai-avatar">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                </svg>
+            </div>
+            <div class="header-info">
+                <h2 class="header-title">DataPulse AI</h2>
+                <span class="header-status">
+                    @if (isTyping()) {
+                    <span class="status-dot typing"></span> Yaziyor...
+                    } @else {
+                    <span class="status-dot online"></span> Cevrimici
+                    }
+                </span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="header-btn" type="button" (click)="startNewChat()" [disabled]="isTyping()">
+                Yeni sohbet
+            </button>
+            <button class="header-btn" type="button" (click)="toggleHistory()" [class.active]="historyOpen()">
+                Gecmis
+                @if (sessions().length) {
+                <span class="count-pill">{{ sessions().length }}</span>
+                }
+            </button>
+            <span class="model-badge">Gemini 2.5 Flash</span>
+        </div>
+    </header>
+
+    @if (historyOpen()) {
+    <aside class="history-panel" aria-label="AI sohbet gecmisi">
+        <div class="history-panel-head">
+            <div>
+                <h3>Sohbet gecmisi</h3>
+                <p>Kendi AI konusmalarini ac, devam et veya sil.</p>
+            </div>
+            <button class="clear-history-btn" type="button" (click)="clearHistory()" [disabled]="!sessions().length || isTyping()">
+                Hepsini sil
+            </button>
+        </div>
+
+        @if (historyLoading()) {
+        <p class="history-empty">Gecmis yukleniyor...</p>
+        } @else {
+        @if (sessions().length === 0) {
+        <p class="history-empty">Kayitli sohbet yok.</p>
+        } @else {
+        <div class="history-list">
+            @for (session of sessions(); track session.id) {
+            <div class="history-item" [class.active]="activeSessionId() === session.id">
+                <button class="session-main" type="button" (click)="openSession(session.id)">
+                    <span class="session-title">{{ session.title }}</span>
+                    <span class="session-preview">{{ sessionPreview(session) }}</span>
+                    <span class="session-meta">
+                        {{ session.message_count }} mesaj · {{ formatSessionDate(session.updated_at) }}
+                    </span>
+                </button>
+                <button class="session-delete" type="button" (click)="deleteSession(session.id, $event)"
+                    aria-label="Sohbeti sil">
+                    Sil
+                </button>
+            </div>
+            }
+        </div>
+        }
+        }
+    </aside>
+    }
+
+    <div class="chat-body" id="chat-body" #chatBody>
+        <div class="chat-messages">
+            @for (msg of messages(); track $index) {
+            <div class="message-row" [class.user]="msg.role === 'user'" [class.ai]="msg.role === 'ai'">
+                @if (msg.role === 'ai') {
+                <div class="msg-avatar ai-bubble-avatar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>
+                </div>
+                }
+                <div class="message-bubble" [class.user-bubble]="msg.role === 'user'"
+                    [class.ai-bubble]="msg.role === 'ai'">
+                    <p class="msg-text">{{ msg.content }}</p>
+
+                    @if (msg.chart) {
+                    <div class="ai-chart-block">
+                        <div class="visual-title">{{ msg.chart.title }}</div>
+                        <canvas baseChart [data]="chartData(msg.chart)" [options]="chartOptions()"
+                            [type]="msg.chart.type"></canvas>
+                    </div>
+                    }
+
+                    @if (msg.table) {
+                    <div class="ai-table-wrap">
+                        <table class="ai-table">
+                            <thead>
+                                <tr>
+                                    @for (column of msg.table.columns; track column.key) {
+                                    <th>{{ column.label }}</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (row of msg.table.rows; track $index) {
+                                <tr>
+                                    @for (column of msg.table.columns; track column.key) {
+                                    <td>{{ formatCell(row[column.key]) }}</td>
+                                    }
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    }
+
+                    <span class="msg-time">{{ formatTime(msg.timestamp) }}</span>
+                </div>
+            </div>
+            }
+
+            @if (isTyping()) {
+            <div class="message-row ai">
+                <div class="msg-avatar ai-bubble-avatar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>
+                </div>
+                <div class="message-bubble ai-bubble typing-bubble">
+                    <div class="typing-dots">
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+
+    <footer class="chat-footer" id="chat-footer">
+        <div class="input-row">
+            <textarea id="chat-input" class="chat-input" [ngModel]="userInput()" (ngModelChange)="userInput.set($event)"
+                (keydown)="onKeydown($event)" placeholder="Urunleriniz hakkinda bir soru sorun..." rows="1"
+                [disabled]="isTyping()"></textarea>
+            <button class="send-btn" id="send-btn" (click)="sendMessage()"
+                [disabled]="!userInput().trim() || isTyping()" [class.active]="userInput().trim()" aria-label="Gonder">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+            </button>
+        </div>
+        <p class="footer-note">DataPulse AI magazanizin urun, siparis, kargo ve yorum verileriyle cevap verir.</p>
+    </footer>
+
+</section>

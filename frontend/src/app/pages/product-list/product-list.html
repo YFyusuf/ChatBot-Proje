@@ -1,0 +1,308 @@
+<section class="product-list-page" id="product-list-page">
+    <nav class="breadcrumb-pill" id="breadcrumb"
+        style="justify-content: center; display: flex; max-width: max-content; margin: 0 auto 2rem auto;">
+        <a routerLink="/" class="crumb-link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
+            </svg>
+        </a>
+        <span class="crumb-sep">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="9 18 15 12 9 6" />
+            </svg>
+        </span>
+        <span class="crumb-text-highlight">Catalog</span>
+    </nav>
+
+    <div class="page-header">
+        <div class="header-content">
+            <span class="header-badge">✨ Premium Collection</span>
+            <h1 class="page-title">Discover Our Products</h1>
+            <p class="page-description">Elevate your style with our carefully curated, premium products</p>
+        </div>
+
+        <div class="header-right">
+            <!-- Admin: Add Product Button -->
+            @if (auth.isAdmin()) {
+            <button class="btn-add-product" (click)="openAddModal($event)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Add Product
+            </button>
+            }
+
+            <!-- Arama Çubuğu -->
+            <div class="search-bar-wrap">
+                <span class="search-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                </span>
+                <input class="search-input" type="text" placeholder="Search products..."
+                    [value]="searchQuery()"
+                    (input)="onSearchInput($any($event.target).value)" />
+                @if (searchQuery()) {
+                <button class="search-clear" (click)="clearSearch()" aria-label="Clear search">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+                }
+                @if (isSearching()) {
+                <span class="search-spinner"></span>
+                }
+            </div>
+
+            <div class="filter-bar" id="filter-bar">
+                @for (cat of categories(); track cat) {
+                <button class="filter-chip" [class.active]="activeFilter() === cat" (click)="setFilter(cat)"
+                    [id]="'filter-' + cat">
+                    {{ cat }}
+                </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (initialLoading()) {
+    <div class="loading-state" id="loading-state">
+        <div class="loading-grid">
+            @for (i of [1,2,3,4,5,6]; track i) {
+            <div class="skeleton-card">
+                <div class="skeleton-image shimmer"></div>
+                <div class="skeleton-info">
+                    <div class="skeleton-line short shimmer"></div>
+                    <div class="skeleton-line medium shimmer"></div>
+                    <div class="skeleton-line long shimmer"></div>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+    }
+
+    @if (error()) {
+    <div class="error-state" id="error-state">
+        <div class="error-glass-card">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" style="color: #f87171; opacity: 0.7;">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <h3 class="error-title">Connection Error</h3>
+            <p class="error-desc">{{ error() }}</p>
+        </div>
+    </div>
+    }
+
+    @if (searchQuery() && !isSearching()) {
+    <div class="search-results-info">
+        @if (searchResults().length > 0) {
+        <span>{{ searchResults().length }} result(s) for "<strong>{{ searchQuery() }}</strong>"</span>
+        } @else {
+        <span>No products found for "<strong>{{ searchQuery() }}</strong>"</span>
+        }
+    </div>
+    }
+
+    @if (!initialLoading() && !error()) {
+    <div class="products-grid" id="products-grid">
+        @for (product of filteredProducts; track product.productId; let i = $index) {
+        <div class="product-card" [id]="'product-card-' + product.productId" [style.animation-delay]="(i * 80) + 'ms'"
+            [routerLink]="auth.isAdmin() ? null : ['/product', product.productId]"
+            [style.cursor]="auth.isAdmin() ? 'default' : 'pointer'">
+
+            <div class="card-image-container">
+                <div class="card-placeholder" [style.background]="getCategoryGradient(product.category)">
+                    <span class="placeholder-initials">{{ getCategoryInitials(product.category) }}</span>
+                    <div class="placeholder-pattern">
+                        <div class="pattern-circle c1"></div>
+                        <div class="pattern-circle c2"></div>
+                        <div class="pattern-circle c3"></div>
+                    </div>
+                </div>
+
+                @if (!auth.isAdmin()) {
+                <button class="quick-cart-btn" (click)="quickAddToCart($event, product)" aria-label="Add to cart">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1" />
+                        <circle cx="20" cy="21" r="1" />
+                        <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6" />
+                    </svg>
+                </button>
+                }
+
+                @if (auth.isAdmin()) {
+                <div class="admin-card-actions">
+                    <button class="btn-edit-card" (click)="openEditModal($event, product)" title="Edit product">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                    </button>
+                    <button class="btn-delete-card" (click)="confirmDeleteProduct($event, product.productId)" title="Delete product">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                            <path d="M10 11v6M14 11v6" />
+                        </svg>
+                    </button>
+                </div>
+                }
+            </div>
+
+            <div class="card-info">
+                <span class="card-category">{{ product.category }}</span>
+                <h3 class="card-name">{{ product.productName }}</h3>
+
+                <div class="card-price-row">
+                    <span class="card-price">{{ product.discountedPrice | currency: 'TRY' : 'symbol' : '1.2-2' }}</span>
+                    @if (product.discountedPrice > 0) {
+                    <span class="card-original-price">{{ product.actualPrice | currency: 'TRY' : 'symbol' : '1.2-2'
+                        }}</span>
+                    }
+                </div>
+
+                <span class="card-product-id">ID: {{ product.productId }}</span>
+            </div>
+        </div>
+        }
+    </div>
+    }
+
+    @if (loading() && !initialLoading()) {
+    <div class="scroll-loader" style="text-align: center; padding: 2rem;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading more products...</span>
+        </div>
+    </div>
+    }
+
+</section>
+
+<!-- ── Admin: Add / Edit Product Modal ────────────────────────────── -->
+@if (showModal() && editingProduct()) {
+<div class="modal-overlay" (click)="closeModal()">
+    <div class="product-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2 class="modal-title">{{ editingProduct()!.productId ? 'Edit Product' : 'Add New Product' }}</h2>
+            <button class="modal-close" (click)="closeModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group form-full">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" class="form-input" [(ngModel)]="editingProduct()!.productName"
+                        placeholder="Enter product name" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <input type="text" class="form-input" [(ngModel)]="editingProduct()!.category"
+                        placeholder="e.g. Electronics" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Discounted Price (₺)</label>
+                    <input type="number" class="form-input" [(ngModel)]="editingProduct()!.discountedPrice"
+                        placeholder="0.00" min="0" step="0.01" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Actual Price (₺)</label>
+                    <input type="number" class="form-input" [(ngModel)]="editingProduct()!.actualPrice"
+                        placeholder="0.00" min="0" step="0.01" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Discount %</label>
+                    <input type="number" class="form-input" [(ngModel)]="editingProduct()!.discountPercentage"
+                        placeholder="0" min="0" max="100" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Rating (0–5)</label>
+                    <input type="number" class="form-input" [(ngModel)]="editingProduct()!.rating"
+                        placeholder="4.5" min="0" max="5" step="0.1" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Rating Count</label>
+                    <input type="number" class="form-input" [(ngModel)]="editingProduct()!.ratingCount"
+                        placeholder="0" min="0" />
+                </div>
+
+                <div class="form-group form-full">
+                    <label class="form-label">About Product</label>
+                    <textarea class="form-input form-textarea" [(ngModel)]="editingProduct()!.aboutProduct"
+                        placeholder="Short product description..." rows="3"></textarea>
+                </div>
+
+                <div class="form-group form-full">
+                    <label class="form-label">Image URL</label>
+                    <input type="text" class="form-input" [(ngModel)]="editingProduct()!.imgLink"
+                        placeholder="https://..." />
+                </div>
+
+                <div class="form-group form-full">
+                    <label class="form-label">Product Link</label>
+                    <input type="text" class="form-input" [(ngModel)]="editingProduct()!.productLink"
+                        placeholder="https://..." />
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-modal-cancel" (click)="closeModal()">Cancel</button>
+            <button class="btn-modal-save" (click)="saveProduct()" [disabled]="modalSaving()">
+                @if (modalSaving()) { Saving... } @else { Save Product }
+            </button>
+        </div>
+    </div>
+</div>
+}
+
+<!-- ── Admin: Confirm Delete Product Modal ─────────────────────────── -->
+@if (confirmDeleteProductId()) {
+<div class="modal-overlay" (click)="cancelDeleteProduct()">
+    <div class="confirm-dialog" (click)="$event.stopPropagation()">
+        <div class="dialog-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+        </div>
+        <h3 class="dialog-title">Delete Product?</h3>
+        <p class="dialog-desc">This will permanently remove the product from the catalog.</p>
+        <div class="dialog-actions">
+            <button class="btn-dialog-cancel" (click)="cancelDeleteProduct()">Cancel</button>
+            <button class="btn-dialog-delete" (click)="deleteProduct(confirmDeleteProductId()!)">Delete</button>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Toast -->
+@if (toast()) {
+<div class="toast-bar">{{ toast() }}</div>
+}
