@@ -3,6 +3,9 @@ package com.datapulse.backend.controller;
 import com.datapulse.backend.entity.User;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.Authentication;
@@ -32,10 +35,69 @@ public class OrderController {
     }
 
     @PostConstruct
-    void ensureOrderItemSnapshotColumns() {
-        jdbcTemplate.execute("ALTER TABLE order_items ADD COLUMN IF NOT EXISTS product_name TEXT");
+    void ensureSchema() {
+        // orders table
+        jdbcTemplate.execute("""
+                CREATE TABLE IF NOT EXISTS orders (
+                    id                BIGSERIAL PRIMARY KEY,
+                    order_number      VARCHAR(64)    NOT NULL UNIQUE,
+                    user_id           BIGINT         NOT NULL,
+                    status            VARCHAR(32)    NOT NULL DEFAULT 'PAID',
+                    grand_total       NUMERIC(12,2)  NOT NULL DEFAULT 0,
+                    original_total    NUMERIC(12,2),
+                    original_currency VARCHAR(10),
+                    payment_method    VARCHAR(64),
+                    sales_channel     VARCHAR(64),
+                    fulfillment       VARCHAR(64),
+                    order_date        TIMESTAMP      NOT NULL DEFAULT NOW(),
+                    customer_hidden   BOOLEAN        NOT NULL DEFAULT FALSE
+                )
+                """);
+        jdbcTemplate.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS original_total    NUMERIC(12,2)");
+        jdbcTemplate.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS original_currency VARCHAR(10)");
+        jdbcTemplate.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method    VARCHAR(64)");
+        jdbcTemplate.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS sales_channel     VARCHAR(64)");
+        jdbcTemplate.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS fulfillment       VARCHAR(64)");
+        jdbcTemplate.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_hidden   BOOLEAN NOT NULL DEFAULT FALSE");
+        // Müşteri bilgileri (Checkout formunda zorunlu)
+        jdbcTemplate.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS first_name VARCHAR(120)");
+        jdbcTemplate.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS last_name  VARCHAR(120)");
+        jdbcTemplate.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS address    TEXT");
+        // Tenant izolasyonu (AI chatbot guardrail için zorunlu)
+        jdbcTemplate.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS store_id BIGINT");
+        jdbcTemplate.execute("CREATE INDEX IF NOT EXISTS idx_orders_store_id ON orders(store_id)");
+
+        // order_items table
+        jdbcTemplate.execute("""
+                CREATE TABLE IF NOT EXISTS order_items (
+                    id           BIGSERIAL PRIMARY KEY,
+                    order_id     BIGINT        NOT NULL,
+                    product_id   VARCHAR(64),
+                    product_name TEXT,
+                    product_category VARCHAR(255),
+                    image_url    VARCHAR(1200),
+                    quantity     INT           NOT NULL DEFAULT 1,
+                    unit_price   NUMERIC(12,2) NOT NULL DEFAULT 0,
+                    line_total   NUMERIC(12,2) NOT NULL DEFAULT 0
+                )
+                """);
+        jdbcTemplate.execute("ALTER TABLE order_items ADD COLUMN IF NOT EXISTS product_name     TEXT");
         jdbcTemplate.execute("ALTER TABLE order_items ADD COLUMN IF NOT EXISTS product_category VARCHAR(255)");
-        jdbcTemplate.execute("ALTER TABLE order_items ADD COLUMN IF NOT EXISTS image_url VARCHAR(1200)");
+        jdbcTemplate.execute("ALTER TABLE order_items ADD COLUMN IF NOT EXISTS image_url        VARCHAR(1200)");
+
+        // shipments table
+        jdbcTemplate.execute("""
+                CREATE TABLE IF NOT EXISTS shipments (
+                    id                BIGSERIAL PRIMARY KEY,
+                    order_id          BIGINT       NOT NULL,
+                    mode_of_shipment  VARCHAR(64),
+                    ship_service_level VARCHAR(64),
+                    tracking_number   VARCHAR(128),
+                    status            VARCHAR(32)  NOT NULL DEFAULT 'PROCESSING',
+                    estimated_delivery TIMESTAMP,
+                    reached_on_time   BOOLEAN
+                )
+                """);
     }
 
     @GetMapping
@@ -113,6 +175,9 @@ public class OrderController {
                     o.payment_method,
                     o.sales_channel,
                     o.fulfillment,
+                    o.first_name,
+                    o.last_name,
+                    o.address,
                     COALESCE(s.status, 'NOT_CREATED') AS shipment_status,
                     COALESCE(s.tracking_number, '') AS tracking_number,
                     s.estimated_delivery
@@ -157,10 +222,20 @@ public class OrderController {
 
     @PostMapping
     @Transactional
-    public ResponseEntity<Map<String, Object>> createOrder(@RequestBody CreateOrderRequest request, Authentication authentication) {
+    public ResponseEntity<Map<String, Object>> createOrder(@Valid @RequestBody CreateOrderRequest request, Authentication authentication) {
+        try {
         User user = (User) authentication.getPrincipal();
         if (request.items() == null || request.items().isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("message", "Order must contain at least one item"));
+        }
+
+        String firstName = safeTrim(request.firstName());
+        String lastName = safeTrim(request.lastName());
+        String address = safeTrim(request.address());
+        if (firstName.isBlank() || lastName.isBlank() || address.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "message", "Ad, soyad ve açık adres alanları zorunludur."
+            ));
         }
 
         BigDecimal subtotal = request.items().stream()
@@ -177,9 +252,11 @@ public class OrderController {
         Long orderId = jdbcTemplate.queryForObject("""
                 INSERT INTO orders(
                     order_number, user_id, status, grand_total, original_total,
-                    original_currency, payment_method, sales_channel, fulfillment, order_date, customer_hidden
+                    original_currency, payment_method, sales_channel, fulfillment, order_date, customer_hidden,
+                    first_name, last_name, address, store_id
                 )
-                VALUES (?, ?, 'PAID', ?, ?, 'TRY', ?, 'Web Checkout', 'DataPulse Fulfillment', ?, FALSE)
+                VALUES (?, ?, 'PAID', ?, ?, 'TRY', ?, 'Web Checkout', 'DataPulse Fulfillment', ?, FALSE,
+                        ?, ?, ?, ?)
                 RETURNING id
                 """,
                 Long.class,
@@ -188,7 +265,11 @@ public class OrderController {
                 grandTotal,
                 subtotal,
                 valueOrDefault(request.paymentMethod(), "Stripe Test"),
-                Timestamp.valueOf(LocalDateTime.now()));
+                Timestamp.valueOf(LocalDateTime.now()),
+                firstName,
+                lastName,
+                address,
+                user.getStoreId());
 
         for (CreateOrderItem item : request.items()) {
             int quantity = Math.max(item.quantity(), 1);
@@ -228,6 +309,10 @@ public class OrderController {
                 "status", "PAID",
                 "shipment_status", "PROCESSING"
         ));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("error", e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
+        }
     }
 
     @DeleteMapping("/{id}")
@@ -268,13 +353,26 @@ public class OrderController {
         return value == null || value.isBlank() ? null : value;
     }
 
+    private String safeTrim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
     public record CreateOrderRequest(
             List<CreateOrderItem> items,
             Double subtotal,
             Double shippingCost,
             Double grandTotal,
             String paymentMethod,
-            String paymentIntentId
+            String paymentIntentId,
+            @NotBlank(message = "İsim zorunludur")
+            @Size(max = 120, message = "İsim en fazla 120 karakter olabilir")
+            String firstName,
+            @NotBlank(message = "Soyisim zorunludur")
+            @Size(max = 120, message = "Soyisim en fazla 120 karakter olabilir")
+            String lastName,
+            @NotBlank(message = "Açık adres zorunludur")
+            @Size(min = 10, max = 1000, message = "Açık adres en az 10 karakter olmalıdır")
+            String address
     ) {
     }
 

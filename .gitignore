@@ -17,6 +17,17 @@ ai-agent/.env
 backend/.env
 frontend/.env
 
+# Dataset files — never commit large raw data
+temiz dataset/
+*.csv
+*.tsv
+*.xlsx
+*.parquet
+
+# Temporary / personal notes
+"Güncelleme chatbot ai.txt"
+Güncelleme*.txt
+
 # IDE and OS noise
 .vscode/
 .idea/

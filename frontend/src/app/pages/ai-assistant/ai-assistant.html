@@ -3,13 +3,15 @@
     <header class="chat-header" id="chat-header">
         <div class="header-left">
             <div class="ai-avatar">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="15" width="5" height="8" rx="1.2" fill="currentColor" opacity="0.6"/>
+                    <rect x="9.5" y="10" width="5" height="13" rx="1.2" fill="currentColor" opacity="0.8"/>
+                    <rect x="17" y="4" width="5" height="19" rx="1.2" fill="currentColor"/>
+                    <path d="M4.5 15 L12 10 L19.5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
                 </svg>
             </div>
             <div class="header-info">
-                <h2 class="header-title">DataPulse AI</h2>
+                <h2 class="header-title">Storelytics AI</h2>
                 <span class="header-status">
                     @if (isTyping()) {
                     <span class="status-dot typing"></span> Yaziyor...
@@ -85,7 +87,20 @@
                 </div>
                 }
                 <div class="message-bubble" [class.user-bubble]="msg.role === 'user'"
-                    [class.ai-bubble]="msg.role === 'ai'">
+                    [class.ai-bubble]="msg.role === 'ai'"
+                    [class.security-bubble]="!!msg.securityEvent">
+                    @if (msg.securityEvent) {
+                    <div class="security-banner">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <line x1="12" y1="9" x2="12" y2="13" />
+                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg>
+                        Guardrail tetiklendi: {{ msg.securityEvent }}
+                    </div>
+                    }
+
                     <p class="msg-text">{{ msg.content }}</p>
 
                     @if (msg.chart) {
@@ -144,11 +159,21 @@
     </div>
 
     <footer class="chat-footer" id="chat-footer">
+        @if (messages().length <= 1) {
+        <div class="suggestion-row" aria-label="Örnek sorular">
+            @for (q of suggestedQuestions(); track q) {
+            <button type="button" class="suggestion-chip" (click)="useSuggestion(q)" [disabled]="isTyping()">
+                {{ q }}
+            </button>
+            }
+        </div>
+        }
+
         <div class="input-row">
             <textarea id="chat-input" class="chat-input" [ngModel]="userInput()" (ngModelChange)="userInput.set($event)"
                 (keydown)="onKeydown($event)" placeholder="Urunleriniz hakkinda bir soru sorun..." rows="1"
                 [disabled]="isTyping()"></textarea>
-            <button class="send-btn" id="send-btn" (click)="sendMessage()"
+            <button class="send-btn" id="send-btn" type="button" (click)="sendMessage()"
                 [disabled]="!userInput().trim() || isTyping()" [class.active]="userInput().trim()" aria-label="Gonder">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
@@ -157,7 +182,7 @@
                 </svg>
             </button>
         </div>
-        <p class="footer-note">DataPulse AI magazanizin urun, siparis, kargo ve yorum verileriyle cevap verir.</p>
+        <p class="footer-note">Storelytics AI magazanizin urun, siparis, kargo ve yorum verileriyle cevap verir.</p>
     </footer>
 
 </section>

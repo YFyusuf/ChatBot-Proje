@@ -42,22 +42,41 @@ export class AuthService {
         private http: HttpClient,
         private cartService: CartService
     ) {
-        this.restoreSession();
+        this.initAuthState();
     }
 
-    private restoreSession() {
-        if (isPlatformBrowser(this.platformId)) {
-            const storedUser = localStorage.getItem('dp_auth_user');
-            const token = localStorage.getItem('dp_token');
-            if (storedUser && token) {
-                try {
-                    const user: User = JSON.parse(storedUser);
-                    this.userSignal.set(user);
-                    this.cartService.loadForUser(user.email);
-                } catch {
-                    this.logout();
-                }
+    /**
+     * Uygulama her FRESH açılışında oturum sıfırlanır — kullanıcı hep login
+     * sayfasından başlar.  SPA içi route geçişlerinde AuthService singleton
+     * kaldığı için signal devam eder.  Yeni tab / hard refresh → logout.
+     *
+     * İmza: sessionStorage kullanıyoruz çünkü (a) tab kapandığında otomatik
+     * temizlenir, (b) localStorage'da stale token bırakmaz.
+     */
+    private initAuthState() {
+        if (!isPlatformBrowser(this.platformId)) return;
+
+        // Eski localStorage kayıtlarını (eski sürümden kalma) temizle.
+        localStorage.removeItem('dp_auth_user');
+        localStorage.removeItem('dp_token');
+
+        const storedUser = sessionStorage.getItem('dp_auth_user');
+        const token = sessionStorage.getItem('dp_token');
+        if (storedUser && token) {
+            try {
+                const user: User = JSON.parse(storedUser);
+                this.userSignal.set(user);
+                this.cartService.loadForUser(user.email);
+            } catch {
+                this.clearSessionStorage();
             }
+        }
+    }
+
+    private clearSessionStorage() {
+        if (isPlatformBrowser(this.platformId)) {
+            sessionStorage.removeItem('dp_auth_user');
+            sessionStorage.removeItem('dp_token');
         }
     }
 
@@ -86,15 +105,15 @@ export class AuthService {
         };
         this.userSignal.set(user);
         if (isPlatformBrowser(this.platformId)) {
-            localStorage.setItem('dp_auth_user', JSON.stringify(user));
-            localStorage.setItem('dp_token', response.token);
+            sessionStorage.setItem('dp_auth_user', JSON.stringify(user));
+            sessionStorage.setItem('dp_token', response.token);
         }
         this.cartService.loadForUser(user.email);
     }
 
     getToken(): string | null {
         if (isPlatformBrowser(this.platformId)) {
-            return localStorage.getItem('dp_token');
+            return sessionStorage.getItem('dp_token');
         }
         return null;
     }
@@ -102,10 +121,7 @@ export class AuthService {
     logout() {
         this.cartService.saveAndClear();
         this.userSignal.set(null);
-        if (isPlatformBrowser(this.platformId)) {
-            localStorage.removeItem('dp_auth_user');
-            localStorage.removeItem('dp_token');
-        }
+        this.clearSessionStorage();
         this.router.navigate(['/login']);
     }
 }

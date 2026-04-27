@@ -32,6 +32,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         final String authHeader = request.getHeader("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            System.out.println("[JWT] No Bearer token on: " + request.getMethod() + " " + request.getRequestURI());
             filterChain.doFilter(request, response);
             return;
         }
@@ -49,10 +50,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                             userDetails, null, userDetails.getAuthorities());
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
+                    System.out.println("[JWT] Auth OK: " + email);
+                } else {
+                    System.out.println("[JWT] Token invalid for: " + email);
                 }
             }
         } catch (Exception e) {
-            // Geçersiz token → güvenlik context'i temizle, 401 dönecek
+            System.out.println("[JWT] Token error: " + e.getMessage());
             SecurityContextHolder.clearContext();
         }
 

@@ -10,8 +10,8 @@
     @if (!loading()) {
     <div class="header-stats">
       <div class="stat-pill">
-        <span class="stat-pill-value">{{ users().length }}</span>
-        <span class="stat-pill-label">Total Users</span>
+        <span class="stat-pill-value">{{ users().length }} / {{ totalElements() }}</span>
+        <span class="stat-pill-label">Loaded / Total</span>
       </div>
     </div>
     }
@@ -91,6 +91,14 @@
     </table>
     @if (filtered.length === 0) {
     <div class="empty-search">No users match your search.</div>
+    }
+
+    @if (hasMore() && !searchTerm()) {
+    <div class="load-more-wrap">
+      <button type="button" class="load-more-btn" (click)="loadMore()" [disabled]="loadingMore()">
+        @if (loadingMore()) { Loading... } @else { Load more ({{ totalElements() - users().length }} remaining) }
+      </button>
+    </div>
     }
   </div>
   }

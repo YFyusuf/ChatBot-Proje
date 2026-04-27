@@ -4,6 +4,9 @@ import com.datapulse.backend.entity.Role;
 import com.datapulse.backend.entity.User;
 import com.datapulse.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -21,8 +24,16 @@ public class AdminController {
     private final UserRepository userRepository;
 
     @GetMapping("/users")
-    public ResponseEntity<List<Map<String, Object>>> getAllUsers() {
-        List<Map<String, Object>> users = userRepository.findAll().stream()
+    public ResponseEntity<Map<String, Object>> getAllUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size
+    ) {
+        int safeSize = Math.max(1, Math.min(size, 200));
+        Page<User> pageResult = userRepository.findAll(
+                PageRequest.of(Math.max(page, 0), safeSize, Sort.by(Sort.Direction.DESC, "id"))
+        );
+
+        List<Map<String, Object>> users = pageResult.getContent().stream()
                 .map(u -> Map.<String, Object>of(
                         "id",        u.getId(),
                         "firstName", u.getFirstName(),
@@ -32,7 +43,14 @@ public class AdminController {
                         "createdAt", u.getCreatedAt() != null ? u.getCreatedAt().toString() : ""
                 ))
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(users);
+
+        return ResponseEntity.ok(Map.of(
+                "content",       users,
+                "page",          pageResult.getNumber(),
+                "size",          pageResult.getSize(),
+                "totalElements", pageResult.getTotalElements(),
+                "totalPages",    pageResult.getTotalPages()
+        ));
     }
 
     @PutMapping("/users/{id}/role")

@@ -39,6 +39,15 @@ public class User implements UserDetails {
     @Column(name = "role", nullable = false)
     private Role role;
 
+    /**
+     * Kullanıcının bağlı olduğu mağaza.
+     * - ADMIN için null olabilir (tüm mağazalara erişim yok — AI asistanda bile yalnızca
+     *   kendi mağaza kapsamına izin verilir, bkz. AiAssistantController).
+     * - CORPORATE ve INDIVIDUAL için zorunlu olacak şekilde backend seviyesinde doldurulur.
+     */
+    @Column(name = "store_id")
+    private Long storeId;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

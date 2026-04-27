@@ -1,7 +1,7 @@
-import { Component, signal, ViewChild, ElementRef, inject, OnInit } from '@angular/core';
+import { Component, signal, computed, ViewChild, ElementRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { CartService } from '../../services/cart.service';
 import { AuthService } from '../../services/auth.service';
@@ -33,7 +33,29 @@ interface ChatMessage {
     timestamp: Date;
     table?: AiTable;
     chart?: AiChart;
+    securityEvent?: string;
 }
+
+export const INDIVIDUAL_SUGGESTED_QUESTIONS: string[] = [
+    'Bekleyen siparişlerim var mı?',
+    'Son siparişlerimi göster',
+    'Toplam ne kadar harcadım?',
+    'Satın aldığım ürünler neler?',
+    'Kargom nerede, teslim tarihi ne zaman?',
+    'Sepetimde ne var?',
+    'En son siparişimin durumu nedir?',
+];
+
+export const CORPORATE_SUGGESTED_QUESTIONS: string[] = [
+    'Geçen aya göre satışlar nasıl değişti?',
+    "Stoku 10'un altına düşen ürünler?",
+    'En değerli 5 müşterim kimler?',
+    'Bekleyen siparişlerin toplam değeri nedir?',
+    'Hangi kategoride iade oranı en yüksek?',
+    'Bu hafta yapılan sevkiyatların durumu?',
+    '1 yıldız alan ürünleri listele',
+    'Aylık gelir trendini grafik olarak göster',
+];
 
 interface MessageMetadata {
     table?: AiTable | null;
@@ -57,7 +79,16 @@ export class AiAssistantComponent implements OnInit {
     messages = signal<ChatMessage[]>([this.welcomeMessage()]);
 
     @ViewChild('chatBody') chatBody!: ElementRef;
-    private readonly chatApiUrl = 'http://127.0.0.1:8000/api/chat';
+    // Python agent'a DOĞRUDAN bağlanılmaz; store_id/kimlik enjeksiyonu yalnızca
+    // Spring proxy üzerinden yapılır (AiAssistantController).
+    private readonly chatApiUrl = 'http://localhost:8081/api/ai/chat';
+    readonly suggestedQuestions = computed(() => {
+        const role = this.authService.currentUser()?.role?.toUpperCase();
+        return (role === 'ADMIN' || role === 'CORPORATE')
+            ? CORPORATE_SUGGESTED_QUESTIONS
+            : INDIVIDUAL_SUGGESTED_QUESTIONS;
+    });
+
     private http = inject(HttpClient);
     private cartService = inject(CartService);
     private authService = inject(AuthService);
@@ -85,14 +116,10 @@ export class AiAssistantComponent implements OnInit {
             console.warn('AI sohbet gecmisi kaydedilemedi:', error);
         }
 
-        const currentUser = this.authService.currentUser();
         const payload = {
             query: text,
             message: text,
-            user_id: currentUser?.email ?? 'guest',
-            user_email: currentUser?.email ?? null,
-            user_role: currentUser?.role ?? 'GUEST',
-            cart_items: this.cartService.items().map(item => ({
+            cartItems: this.cartService.items().map(item => ({
                 id: item.id,
                 name: item.name,
                 price: item.price,
@@ -103,13 +130,16 @@ export class AiAssistantComponent implements OnInit {
         };
 
         try {
-            const response = await firstValueFrom(this.http.post<any>(this.chatApiUrl, payload));
+            const response = await firstValueFrom(
+                this.http.post<any>(this.chatApiUrl, payload, { headers: this.authHeaders() })
+            );
             const aiResponse = response.answer || response.response || response.reply || 'Cevap alinamadi.';
             const aiMessage: ChatMessage = {
                 role: 'ai',
                 content: aiResponse,
                 table: response.table,
                 chart: response.chart,
+                securityEvent: response.security_event,
                 timestamp: new Date()
             };
 
@@ -121,11 +151,16 @@ export class AiAssistantComponent implements OnInit {
                 );
                 await this.loadSessions();
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Yapay Zeka Hatasi:', error);
+            const serverMessage = error?.status === 401
+                ? 'Oturum dogrulanamadi. Lutfen sayfayi yenileyip tekrar deneyin.'
+                : error?.error?.response || error?.error?.message;
+            const fallback = 'Uzgunum, AI servisine ulasilamiyor. Lutfen birazdan tekrar deneyin.';
             const errorMessage: ChatMessage = {
                 role: 'ai',
-                content: 'Uzgunum, AI sunucusuna ulasilamiyor. Python terminalinin calistigindan emin ol.',
+                content: serverMessage ?? fallback,
+                securityEvent: error?.status === 403 ? 'FORBIDDEN' : undefined,
                 timestamp: new Date()
             };
             this.messages.update(messages => [...messages, errorMessage]);
@@ -289,6 +324,19 @@ export class AiAssistantComponent implements OnInit {
         return String(value);
     }
 
+    useSuggestion(question: string) {
+        if (this.isTyping()) return;
+        this.userInput.set(question);
+        this.sendMessage();
+    }
+
+    private authHeaders(): HttpHeaders {
+        const token = this.authService.getToken?.();
+        return token
+            ? new HttpHeaders({ Authorization: `Bearer ${token}` })
+            : new HttpHeaders();
+    }
+
     private async ensureSession(firstMessage: string): Promise<number> {
         const currentSessionId = this.activeSessionId();
         if (currentSessionId) return currentSessionId;
@@ -329,7 +377,7 @@ export class AiAssistantComponent implements OnInit {
     private welcomeMessage(): ChatMessage {
         return {
             role: 'ai',
-            content: 'Merhaba! Ben DataPulse AI. Urunler, siparisler, kargo, yorumlar, grafikler ve sepetiniz hakkinda yardimci olabilirim.',
+            content: 'Merhaba! Ben Storelytics AI. Urunler, siparisler, kargo, yorumlar, grafikler ve sepetiniz hakkinda yardimci olabilirim.',
             timestamp: new Date()
         };
     }

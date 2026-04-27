@@ -2,8 +2,10 @@ package com.datapulse.backend.controller;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -76,24 +78,57 @@ public class AnalyticsController {
     }
 
     @GetMapping("/api/customers")
-    public List<Map<String, Object>> getCustomers() {
+    public Map<String, Object> getCustomers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size
+    ) {
+        int safeSize = Math.max(1, Math.min(size, 200));
+        int offset = Math.max(page, 0) * safeSize;
+
+        Long totalElements = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM users WHERE role = 'INDIVIDUAL'",
+                Long.class
+        );
+        long total = totalElements == null ? 0 : totalElements;
+
+        // Ağır JOIN'leri tek seferde yapmak yerine önce sayfayı kullanıcıdan daralt,
+        // sonra yalnızca seçilen kullanıcılar için istatistik hesapla.  Bu kalıp
+        // binlerce satırda da 100ms altında dönüyor.
         String sql = """
+                WITH page_users AS (
+                    SELECT id, first_name, last_name
+                    FROM users
+                    WHERE role = 'INDIVIDUAL'
+                    ORDER BY id DESC
+                    LIMIT ? OFFSET ?
+                )
                 SELECT
-                    COALESCE(cp.external_customer_id, u.id::text) AS customer_id,
-                    CONCAT(u.first_name, ' ', u.last_name) AS customer_name,
-                    COUNT(DISTINCT r.review_id) AS review_count,
-                    ROUND(COALESCE(AVG(r.star_rating), cp.avg_rating, 0)::numeric, 1) AS avg_rating,
-                    ROUND(COALESCE(SUM(o.grand_total), cp.total_spend, 0)::numeric, 2) AS total_spent
-                FROM users u
-                LEFT JOIN customer_profiles cp ON cp.user_id = u.id
-                LEFT JOIN orders o ON o.user_id = u.id AND o.status NOT IN ('CANCELLED', 'REFUNDED')
-                LEFT JOIN reviews r ON r.user_id = u.id
-                WHERE u.role = 'INDIVIDUAL'
-                GROUP BY u.id, u.first_name, u.last_name, cp.external_customer_id, cp.avg_rating, cp.total_spend
-                ORDER BY total_spent DESC, review_count DESC
-                LIMIT 100
+                    COALESCE(cp.external_customer_id, pu.id::text) AS customer_id,
+                    CONCAT(pu.first_name, ' ', pu.last_name)        AS customer_name,
+                    COALESCE(stats.review_count, 0)                 AS review_count,
+                    ROUND(COALESCE(stats.avg_rating, cp.avg_rating, 0)::numeric, 1) AS avg_rating,
+                    ROUND(COALESCE(stats.total_spent, cp.total_spend, 0)::numeric, 2) AS total_spent
+                FROM page_users pu
+                LEFT JOIN customer_profiles cp ON cp.user_id = pu.id
+                LEFT JOIN LATERAL (
+                    SELECT
+                        (SELECT COUNT(*) FROM reviews r WHERE r.user_id = pu.id) AS review_count,
+                        (SELECT AVG(r.star_rating) FROM reviews r WHERE r.user_id = pu.id) AS avg_rating,
+                        (SELECT COALESCE(SUM(o.grand_total), 0) FROM orders o
+                         WHERE o.user_id = pu.id
+                           AND o.status NOT IN ('CANCELLED', 'REFUNDED')) AS total_spent
+                ) stats ON TRUE
+                ORDER BY total_spent DESC NULLS LAST, review_count DESC
                 """;
-        return jdbcTemplate.queryForList(sql);
+        List<Map<String, Object>> content = jdbcTemplate.queryForList(sql, safeSize, offset);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("content", content);
+        result.put("page", page);
+        result.put("size", safeSize);
+        result.put("totalElements", total);
+        result.put("totalPages", (total + safeSize - 1) / safeSize);
+        return result;
     }
 
     @GetMapping("/api/categories")

@@ -9,8 +9,8 @@
     </div>
     <div class="header-stats" *ngIf="!loading()">
       <div class="stat-pill">
-        <span class="stat-pill-value">{{ customers().length }}</span>
-        <span class="stat-pill-label">Total Customers</span>
+        <span class="stat-pill-value">{{ customers().length }} / {{ totalElements() }}</span>
+        <span class="stat-pill-label">Loaded / Total</span>
       </div>
     </div>
   </div>
@@ -81,6 +81,14 @@
     </table>
     @if (filteredCustomers.length === 0) {
     <div class="empty-search">No customers match your search.</div>
+    }
+
+    @if (hasMore() && !searchTerm()) {
+    <div class="load-more-wrap">
+      <button type="button" class="load-more-btn" (click)="loadMore()" [disabled]="loadingMore()">
+        @if (loadingMore()) { Loading... } @else { Load more ({{ totalElements() - customers().length }} remaining) }
+      </button>
+    </div>
     }
   </div>
   }

@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: amazon_db
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: "12345"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "5433:5432"
     volumes:
@@ -23,29 +23,32 @@ services:
     environment:
       DB_URL: jdbc:postgresql://db:5432/amazon_db
       DB_USER: postgres
-      DB_PASS: "12345"
-      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-minimum-256-bits-long-for-hs256}
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
-      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      DB_PASS: ${DB_PASS}
+      JWT_SECRET: ${JWT_SECRET}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY}
+      AI_AGENT_URL: http://ai-agent:8000/api/chat
     ports:
       - "8081:8081"
     depends_on:
       db:
         condition: service_healthy
+      ai-agent:
+        condition: service_started
     restart: unless-stopped
 
   ai-agent:
     build:
       context: ./ai-agent
     container_name: datapulse-ai-agent
-    env_file:
-      - ./ai-agent/.env
     environment:
       DB_NAME: amazon_db
       DB_USER: postgres
-      DB_PASS: "12345"
+      DB_PASS: ${DB_PASS}
       DB_HOST: db
       DB_PORT: "5432"
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+      LANGCHAIN_API_KEY: ${LANGCHAIN_API_KEY}
     ports:
       - "8000:8000"
     depends_on:
@@ -76,7 +79,7 @@ services:
     environment:
       DB_NAME: amazon_db
       DB_USER: postgres
-      DB_PASS: "12345"
+      DB_PASS: ${DB_PASS}
       DB_HOST: db
       DB_PORT: "5432"
     volumes:

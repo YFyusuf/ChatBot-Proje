@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule, DecimalPipe } from '@angular/common';
 
@@ -8,6 +8,14 @@ interface Customer {
   review_count: number;
   avg_rating: number;
   total_spent: number;
+}
+
+interface CustomerPage {
+  content: Customer[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
 }
 
 @Component({
@@ -20,22 +28,51 @@ interface Customer {
 export class Customers implements OnInit {
   customers = signal<Customer[]>([]);
   loading = signal(true);
+  loadingMore = signal(false);
   error = signal<string | null>(null);
   searchTerm = signal('');
+
+  page = signal(0);
+  size = signal(50);
+  totalElements = signal(0);
+  totalPages = signal(0);
+
+  readonly hasMore = computed(() => this.page() + 1 < this.totalPages());
 
   constructor(private http: HttpClient) {}
 
   ngOnInit() {
-    this.http.get<Customer[]>('http://localhost:8081/api/customers').subscribe({
-      next: (data) => {
-        this.customers.set(data);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('Failed to load customer data.');
-        this.loading.set(false);
-      }
-    });
+    this.loadPage(0);
+  }
+
+  private loadPage(page: number) {
+    const first = page === 0;
+    first ? this.loading.set(true) : this.loadingMore.set(true);
+    this.error.set(null);
+
+    this.http
+      .get<CustomerPage>(`http://localhost:8081/api/customers?page=${page}&size=${this.size()}`)
+      .subscribe({
+        next: (res) => {
+          this.customers.update(list => first ? res.content : [...list, ...res.content]);
+          this.page.set(res.page);
+          this.size.set(res.size);
+          this.totalElements.set(res.totalElements);
+          this.totalPages.set(res.totalPages);
+          this.loading.set(false);
+          this.loadingMore.set(false);
+        },
+        error: () => {
+          this.error.set('Failed to load customer data.');
+          this.loading.set(false);
+          this.loadingMore.set(false);
+        }
+      });
+  }
+
+  loadMore() {
+    if (!this.hasMore() || this.loadingMore()) return;
+    this.loadPage(this.page() + 1);
   }
 
   get filteredCustomers(): Customer[] {

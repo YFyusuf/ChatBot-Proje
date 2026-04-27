@@ -33,6 +33,7 @@ public class AuthService {
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(Role.INDIVIDUAL) // Yeni kayıtlar varsayılan olarak INDIVIDUAL
+                .storeId(1L)           // Varsayılan mağaza — AI guardrail için zorunlu tenant kapsamı
                 .build();
 
         userRepository.save(user);

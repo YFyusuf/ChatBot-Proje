@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Storelytics – Technical Project Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f6fa; color: #1a1a2e; padding: 40px 20px; }
+  .page { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 8px; box-shadow: 0 2px 16px rgba(0,0,0,0.10); padding: 60px 70px; }
+  .cover { text-align: center; margin-bottom: 48px; padding-bottom: 36px; border-bottom: 2px solid #e5e7eb; }
+  .logo-mark { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .logo-icon { background: linear-gradient(135deg, #4f46e5, #7c3aed); border-radius: 12px; padding: 10px; display: flex; }
+  .brand { font-size: 32px; font-weight: 800; color: #1e3a8a; letter-spacing: -0.5px; }
+  .brand span { color: #4f46e5; }
+  .tagline { color: #6b7280; font-size: 15px; margin-top: 6px; }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 28px; }
+  .meta-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; text-align: left; }
+  .meta-card .label { font-size: 11px; font-weight: 600; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .meta-card .value { font-size: 14px; font-weight: 600; color: #1e3a8a; }
+  h1 { font-size: 26px; color: #1a1a5e; border-bottom: 3px solid #4f46e5; padding-bottom: 10px; margin-bottom: 6px; }
+  h2 { font-size: 18px; color: #1e3a8a; margin: 32px 0 12px; border-left: 4px solid #4f46e5; padding-left: 12px; }
+  h3 { font-size: 15px; color: #374151; margin: 18px 0 8px; }
+  p { line-height: 1.75; color: #374151; margin-bottom: 10px; font-size: 14px; }
+  ul { padding-left: 22px; margin-bottom: 10px; }
+  li { line-height: 1.75; color: #374151; font-size: 14px; margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13.5px; }
+  th { background: #4f46e5; color: #fff; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid #e5e7eb; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .badge-green { background: #d1fae5; color: #065f46; }
+  .badge-blue  { background: #dbeafe; color: #1e40af; }
+  .badge-purple{ background: #ede9fe; color: #5b21b6; }
+  .badge-orange{ background: #ffedd5; color: #92400e; }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px 18px; }
+  .card h4 { font-size: 14px; color: #1e3a8a; margin-bottom: 6px; }
+  .card p { font-size: 13px; margin: 0; }
+  .code { background: #1e293b; color: #e2e8f0; font-family: 'Consolas', monospace; font-size: 12.5px; padding: 14px 18px; border-radius: 6px; margin: 10px 0; white-space: pre-wrap; }
+  .footer { margin-top: 50px; padding-top: 18px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; text-align: center; }
+  ol li { margin-bottom: 8px; font-size: 14px; line-height: 1.75; }
+  @media print { body { background: #fff; padding: 0; } .page { box-shadow: none; padding: 40px 50px; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===== COVER ===== -->
+  <div class="cover">
+    <div class="logo-mark">
+      <div class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="15" width="5" height="8" rx="1.2" fill="white" opacity="0.65"/>
+          <rect x="9.5" y="10" width="5" height="13" rx="1.2" fill="white" opacity="0.82"/>
+          <rect x="17" y="4" width="5" height="19" rx="1.2" fill="white"/>
+          <path d="M4.5 15 L12 10 L19.5 4" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+        </svg>
+      </div>
+      <div class="brand">Store<span>lytics</span></div>
+    </div>
+    <div class="tagline">AI-Powered Multi-Tenant E-Commerce Analytics Platform</div>
+    <div class="meta-grid">
+      <div class="meta-card">
+        <div class="label">Developer</div>
+        <div class="value">Yusuf Fidan</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Project Type</div>
+        <div class="value">Full-Stack Web Application</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Report Date</div>
+        <div class="value">April 2026</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Frontend</div>
+        <div class="value">Angular 21 · TypeScript</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Backend</div>
+        <div class="value">Spring Boot 3.3 · Java 21</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">AI Agent</div>
+        <div class="value">LangGraph · Gemini 2.5</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 1. OVERVIEW ===== -->
+  <h2>1. Project Overview</h2>
+  <p>
+    <strong>Storelytics</strong> is a multi-tenant e-commerce analytics platform that enables store owners
+    to manage sales, orders, customers, and inventory through a modern web interface. Its defining feature
+    is a <strong>LangGraph-based Text-to-SQL AI assistant</strong> that answers natural-language queries
+    about store data in Turkish and English, with a multi-layered security architecture that enforces
+    strict tenant isolation and blocks prompt injection and cross-store data access attempts.
+  </p>
+  <p>
+    The platform supports three user roles — <strong>ADMIN</strong>, <strong>CORPORATE</strong> (store manager),
+    and <strong>INDIVIDUAL</strong> (customer) — each with a tailored interface and AI assistant experience.
+  </p>
+
+  <!-- ===== 2. ARCHITECTURE ===== -->
+  <h2>2. System Architecture</h2>
+  <p>The application follows a microservices-inspired architecture composed of four main services orchestrated via Docker Compose.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>🌐 Frontend (Angular 21)</h4>
+      <p>SPA with 17 pages, role-based route guards, JWT interceptor, Chart.js analytics visualizations, and a real-time AI chat interface.</p>
+    </div>
+    <div class="card">
+      <h4>⚙️ Backend (Spring Boot 3.3)</h4>
+      <p>RESTful API layer with JWT authentication, Spring Security, Stripe payment integration, and the AI proxy that injects tenant context.</p>
+    </div>
+    <div class="card">
+      <h4>🤖 AI Agent (Python / FastAPI)</h4>
+      <p>LangGraph state machine with 4 security layers, 15+ deterministic SQL templates, and Google Gemini 2.5-Flash as LLM fallback.</p>
+    </div>
+    <div class="card">
+      <h4>🗄️ Database (PostgreSQL 16)</h4>
+      <p>11 tables, 13 optimized indexes, multi-tenant data model with <code>store_id</code> and <code>user_id</code> isolation at every level.</p>
+    </div>
+  </div>
+
+  <h3>Services and Ports</h3>
+  <table>
+    <tr><th>Service</th><th>Technology</th><th>Port</th><th>Description</th></tr>
+    <tr><td>frontend</td><td>Angular 21 / Node 22</td><td>4200</td><td>User interface</td></tr>
+    <tr><td>backend</td><td>Spring Boot 3.3 / Java 21</td><td>8081</td><td>REST API &amp; security layer</td></tr>
+    <tr><td>ai-agent</td><td>FastAPI / Python 3.12</td><td>8000</td><td>AI chatbot engine</td></tr>
+    <tr><td>db</td><td>PostgreSQL 16-alpine</td><td>5433 (host)</td><td>Primary database</td></tr>
+    <tr><td>etl</td><td>Python / psycopg2</td><td>—</td><td>Kaggle dataset loader (optional profile)</td></tr>
+  </table>
+
+  <!-- ===== 3. TECHNOLOGIES ===== -->
+  <h2>3. Technology Stack</h2>
+
+  <h3>3.1 Backend – Java / Spring Boot</h3>
+  <table>
+    <tr><th>Library / Tool</th><th>Version</th><th>Purpose</th></tr>
+    <tr><td>Spring Boot</td><td>3.3.5</td><td>Main framework</td></tr>
+    <tr><td>Java</td><td>21 (LTS)</td><td>Programming language</td></tr>
+    <tr><td>Spring Security</td><td>—</td><td>Authentication &amp; role-based authorization</td></tr>
+    <tr><td>Spring Data JPA / Hibernate</td><td>—</td><td>ORM &amp; database access</td></tr>
+    <tr><td>JJWT</td><td>0.12.6</td><td>JWT token generation &amp; validation (HS256)</td></tr>
+    <tr><td>Stripe Java SDK</td><td>26.1.0</td><td>Online payment processing</td></tr>
+    <tr><td>Lombok</td><td>1.18.34</td><td>Boilerplate reduction (builder, getters, setters)</td></tr>
+    <tr><td>PostgreSQL Driver</td><td>—</td><td>Database connectivity</td></tr>
+    <tr><td>Maven</td><td>3.9</td><td>Build &amp; dependency management</td></tr>
+  </table>
+
+  <h3>3.2 Frontend – Angular / TypeScript</h3>
+  <table>
+    <tr><th>Library / Tool</th><th>Version</th><th>Purpose</th></tr>
+    <tr><td>Angular</td><td>21.2.1</td><td>SPA framework (standalone components, signals)</td></tr>
+    <tr><td>TypeScript</td><td>5.9.2</td><td>Statically typed development language</td></tr>
+    <tr><td>Angular SSR</td><td>—</td><td>Server-side rendering infrastructure</td></tr>
+    <tr><td>RxJS</td><td>7.8.0</td><td>Reactive programming &amp; async state management</td></tr>
+    <tr><td>Chart.js + ng2-charts</td><td>4.5.1 / 10.0.0</td><td>Sales &amp; analytics charts (bar, pie, line)</td></tr>
+    <tr><td>Angular HTTP Client</td><td>—</td><td>REST API communication with JWT interceptor</td></tr>
+    <tr><td>Node.js</td><td>22</td><td>Build environment</td></tr>
+  </table>
+
+  <h3>3.3 AI Agent – Python / LangGraph</h3>
+  <table>
+    <tr><th>Library / Tool</th><th>Version</th><th>Purpose</th></tr>
+    <tr><td>FastAPI</td><td>0.115.5</td><td>REST API framework (ASGI)</td></tr>
+    <tr><td>Uvicorn</td><td>0.32.1</td><td>ASGI server</td></tr>
+    <tr><td>LangGraph</td><td>0.2.55</td><td>Stateful AI agent workflow (DAG-based)</td></tr>
+    <tr><td>LangChain Core</td><td>0.3.25</td><td>LLM abstraction layer</td></tr>
+    <tr><td>langchain-google-genai</td><td>2.0.7</td><td>Google Gemini LLM integration</td></tr>
+    <tr><td>Google Gemini 2.5-Flash</td><td>—</td><td>Natural language processing &amp; SQL generation</td></tr>
+    <tr><td>psycopg2-binary</td><td>2.9.10</td><td>PostgreSQL connectivity (parameterized queries)</td></tr>
+    <tr><td>sqlparse</td><td>0.5.2</td><td>SQL validation &amp; parsing</td></tr>
+    <tr><td>Pydantic</td><td>2.10.3</td><td>Request/response schema validation</td></tr>
+    <tr><td>python-dotenv</td><td>1.0.1</td><td>Environment variable management</td></tr>
+  </table>
+
+  <h3>3.4 Infrastructure &amp; DevOps</h3>
+  <table>
+    <tr><th>Tool</th><th>Purpose</th></tr>
+    <tr><td>Docker</td><td>Containerization of all services</td></tr>
+    <tr><td>Docker Compose</td><td>Multi-service orchestration with health checks</td></tr>
+    <tr><td>PostgreSQL 16-alpine</td><td>Primary relational database</td></tr>
+    <tr><td>Maven multi-stage build</td><td>Optimized backend Docker image (build → JRE-only runtime)</td></tr>
+    <tr><td>Kaggle Datasets (6 sets)</td><td>Real e-commerce test data loaded via ETL pipeline</td></tr>
+  </table>
+
+  <!-- ===== 4. ROLE SYSTEM ===== -->
+  <h2>4. User Role System</h2>
+  <p>Storelytics implements three distinct user roles, each with a tailored interface and AI assistant experience:</p>
+  <table>
+    <tr><th>Role</th><th>Access Level</th><th>AI Assistant Focus</th></tr>
+    <tr>
+      <td><span class="badge badge-purple">ADMIN</span></td>
+      <td>Full platform access, user management, any store data</td>
+      <td>Store-wide analytics: revenue, customers, stock, trends</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-blue">CORPORATE</span></td>
+      <td>Full store management: orders, customers, analytics, inventory</td>
+      <td>Store analytics: revenue comparison, top customers, low stock, shipment status, returns</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-green">INDIVIDUAL</span></td>
+      <td>Personal orders, cart, product browsing, checkout</td>
+      <td>Personal data only: my orders, my spending, my shipment status, cart summary</td>
+    </tr>
+  </table>
+  <p>
+    INDIVIDUAL users are completely isolated from store-wide analytics. All AI queries for INDIVIDUAL
+    users are filtered by both <code>store_id</code> AND <code>user_id</code>, ensuring no cross-user
+    data leakage. CORPORATE users see all store data but cannot access other stores' data.
+  </p>
+
+  <!-- ===== 5. FEATURES ===== -->
+  <h2>5. Platform Features</h2>
+
+  <h3>5.1 Authentication &amp; User Management</h3>
+  <ul>
+    <li>JWT-based stateless authentication (24-hour token expiry, HS256 signing)</li>
+    <li>BCrypt password hashing</li>
+    <li>Role-based access control: ADMIN, CORPORATE, INDIVIDUAL</li>
+    <li>Multi-tenant user model — each user is bound to a specific store</li>
+    <li>Session-storage token management (cleared on tab/window close)</li>
+  </ul>
+
+  <h3>5.2 Product Catalog &amp; Shopping</h3>
+  <ul>
+    <li>Category-based product browsing with filtering and search</li>
+    <li>Product detail pages (price, rating, stock level, reviews)</li>
+    <li>Shopping cart (client-side, per-user LocalStorage persistence)</li>
+    <li>Stripe integration for secure payment processing</li>
+    <li>Order creation, confirmation, and history tracking</li>
+  </ul>
+
+  <h3>5.3 Analytics Dashboard (CORPORATE / ADMIN)</h3>
+  <ul>
+    <li>Monthly revenue comparison with YoY change and percentage delta</li>
+    <li>12-month revenue trend chart (bar chart)</li>
+    <li>Best-selling products and category distribution</li>
+    <li>Pending order count and total value</li>
+    <li>Low-stock product alerts (below 10 units)</li>
+    <li>Weekly shipment status breakdown</li>
+    <li>1-star reviewed products (quality monitoring)</li>
+    <li>Active customers in the last 30 days</li>
+    <li>Category return rate analysis</li>
+  </ul>
+
+  <h3>5.4 AI Chatbot Assistant</h3>
+  <ul>
+    <li>Natural language store data queries in Turkish and English</li>
+    <li>15+ deterministic SQL templates (injection-safe, parameterized)</li>
+    <li>Google Gemini 2.5-Flash LLM fallback for free-form queries</li>
+    <li>Table and chart visualizations (bar / pie) rendered in chat</li>
+    <li>Cart content queries answered client-side without database access</li>
+    <li>Persistent chat history per user (PostgreSQL-backed sessions)</li>
+    <li>Role-aware suggested questions (different for INDIVIDUAL vs CORPORATE vs ADMIN)</li>
+    <li>User isolation: INDIVIDUAL users only see their own orders &amp; data</li>
+  </ul>
+
+  <h3>5.5 AI Security Architecture</h3>
+  <ul>
+    <li><strong>Layer 1 (Backend proxy):</strong> Spring Boot validates JWT, injects store_id and user_id — frontend cannot forge tenant context</li>
+    <li><strong>Layer 2 (Python agent):</strong> 80+ injection pattern regex, input sanitization, cross-store detection</li>
+    <li><strong>Layer 3 (SQL validation):</strong> sqlparse — SELECT only, forbidden keywords, table whitelist, mandatory store_id filter</li>
+    <li><strong>Layer 4 (Parameterized execution):</strong> psycopg2 named parameters — no SQL string concatenation ever</li>
+    <li>All security events logged to <code>ai_security_events</code> table with user/store context</li>
+    <li>store_id filter cannot be removed by any user instruction</li>
+  </ul>
+
+  <!-- ===== 6. DATABASE ===== -->
+  <h2>6. Database Schema</h2>
+  <table>
+    <tr><th>Table</th><th>Description</th><th>Key Fields</th></tr>
+    <tr><td>users</td><td>User accounts</td><td>id, email, role, store_id</td></tr>
+    <tr><td>stores</td><td>Multi-tenant store entities</td><td>id, owner_id, name, status</td></tr>
+    <tr><td>categories</td><td>Hierarchical product taxonomy</td><td>id, name, parent_id</td></tr>
+    <tr><td>products</td><td>Product catalog (loaded via ETL)</td><td>id, product_name, store_id, stock_quantity, ratings</td></tr>
+    <tr><td>customer_profiles</td><td>Customer enrichment data</td><td>user_id, age, city, total_spend</td></tr>
+    <tr><td>orders</td><td>Sales transactions</td><td>id, store_id, user_id, grand_total, status</td></tr>
+    <tr><td>order_items</td><td>Order line items</td><td>order_id, product_id, quantity, line_total</td></tr>
+    <tr><td>shipments</td><td>Fulfillment tracking</td><td>order_id, status, mode_of_shipment, tracking_number</td></tr>
+    <tr><td>reviews</td><td>Product ratings &amp; reviews</td><td>product_id, star_rating, sentiment</td></tr>
+    <tr><td>ai_chat_sessions</td><td>AI conversation sessions</td><td>user_id, title, updated_at</td></tr>
+    <tr><td>ai_chat_messages</td><td>Chat messages with metadata</td><td>session_id, role, content, metadata_json</td></tr>
+  </table>
+  <p>13 indexes for query performance. All tables created with <code>IF NOT EXISTS</code> (idempotent startup). Schema auto-initialized by Spring Boot on every startup.</p>
+
+  <!-- ===== 7. API ===== -->
+  <h2>7. Key API Endpoints</h2>
+  <table>
+    <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+    <tr><td>/api/auth/login</td><td>POST</td><td>Login — returns JWT token + user info</td></tr>
+    <tr><td>/api/auth/register</td><td>POST</td><td>User registration</td></tr>
+    <tr><td>/api/products</td><td>GET</td><td>Product list (filtered, paginated)</td></tr>
+    <tr><td>/api/products/categories</td><td>GET</td><td>Category tree</td></tr>
+    <tr><td>/api/orders</td><td>GET / POST</td><td>Order list and creation</td></tr>
+    <tr><td>/api/analytics/**</td><td>GET</td><td>Sales &amp; revenue analytics</td></tr>
+    <tr><td>/api/ai/chat</td><td>POST</td><td>AI chatbot — Spring proxy (store_id &amp; user_id injected here)</td></tr>
+    <tr><td>/api/ai-chat/sessions</td><td>GET / POST</td><td>Chat history management</td></tr>
+    <tr><td>/api/admin/users</td><td>GET</td><td>User management (ADMIN only)</td></tr>
+    <tr><td>/api/payment/checkout</td><td>POST</td><td>Stripe payment initiation</td></tr>
+    <tr><td>[AI Agent] /api/chat</td><td>POST</td><td>LangGraph pipeline (not directly accessible from frontend)</td></tr>
+    <tr><td>[AI Agent] /api/health</td><td>GET</td><td>Service health check</td></tr>
+  </table>
+
+  <!-- ===== 8. AI WORKFLOW ===== -->
+  <h2>8. AI Agent Workflow</h2>
+  <p>Every user message passes through a 4-node LangGraph state machine:</p>
+  <ol>
+    <li>
+      <strong>Guardrail Node:</strong> Input sanitization → injection detection → cross-store blocking →
+      message classification (GREETING / SAFE / INJECTION / CROSS_STORE / OUT_OF_SCOPE).
+      Also blocks queries with no store context.
+    </li>
+    <li>
+      <strong>SQL Selector Node:</strong> Checks user role first. INDIVIDUAL users are routed to
+      personal query templates (my orders, my spending, my shipment). CORPORATE/ADMIN users are
+      routed to store-wide analytics templates (15+ patterns). If no deterministic match, Gemini
+      LLM generates a validated SQL query.
+    </li>
+    <li>
+      <strong>Data Fetcher Node:</strong> sqlparse SQL validation → psycopg2 parameterized execution.
+      For INDIVIDUAL users, both <code>store_id</code> and <code>user_id</code> are bound as parameters.
+    </li>
+    <li>
+      <strong>Responder Node:</strong> Mode-specific formatting → Turkish locale currency/number formatting →
+      table payload + optional chart payload (bar / pie) sent to frontend.
+    </li>
+  </ol>
+
+  <!-- ===== 9. ETL ===== -->
+  <h2>9. Data Sources (ETL Pipeline)</h2>
+  <p>
+    Six Kaggle e-commerce datasets are merged by the ETL pipeline and loaded into PostgreSQL.
+    The Python/psycopg2 ETL script handles sampling, cleaning, deduplication, and automatic
+    <code>store_id</code> assignment.
+  </p>
+  <ul>
+    <li>Amazon product catalog and customer reviews</li>
+    <li>E-commerce customer profiles (demographics, spending)</li>
+    <li>Order and shipment transaction data</li>
+    <li>Product ratings and sentiment analysis data</li>
+  </ul>
+
+  <!-- ===== 10. SETUP ===== -->
+  <h2>10. Setup &amp; Running</h2>
+  <h3>Requirements</h3>
+  <ul>
+    <li>Docker Desktop (Windows / Mac / Linux)</li>
+    <li>Google Gemini API key (placed in <code>ai-agent/.env</code> as <code>GOOGLE_API_KEY</code>)</li>
+  </ul>
+  <h3>Start the Application</h3>
+  <div class="code">
+# Build and start all services (first run ~5-10 min)
+docker compose up -d --build
+
+# Application
+http://localhost:4200
+
+# Load real analytics data (optional)
+docker compose --profile etl run --rm etl</div>
+
+  <h3>Demo Accounts</h3>
+  <table>
+    <tr><th>Role</th><th>Email</th><th>Password</th></tr>
+    <tr><td><span class="badge badge-purple">ADMIN</span></td><td>admin@datapulse.com</td><td>admin123</td></tr>
+    <tr><td><span class="badge badge-blue">CORPORATE</span></td><td>corporate@datapulse.com</td><td>corporate123</td></tr>
+    <tr><td><span class="badge badge-green">INDIVIDUAL</span></td><td>user@datapulse.com</td><td>user123</td></tr>
+  </table>
+
+  <!-- ===== 11. SECURITY ===== -->
+  <h2>11. Security Summary</h2>
+  <table>
+    <tr><th>Area</th><th>Measure</th></tr>
+    <tr><td>Authentication</td><td>HS256 JWT, 24-hour expiry, BCrypt password hashing</td></tr>
+    <tr><td>API security</td><td>Spring Security filter chain, restricted CORS origin list</td></tr>
+    <tr><td>AI prompt security</td><td>80+ injection patterns, double-layer (backend + agent)</td></tr>
+    <tr><td>SQL injection</td><td>Parameterized queries (psycopg2 named params), zero string concatenation</td></tr>
+    <tr><td>Tenant isolation</td><td>store_id mandatory in every query; enforced in both Spring and Python layers</td></tr>
+    <tr><td>User isolation</td><td>INDIVIDUAL queries additionally filtered by user_id</td></tr>
+    <tr><td>Authorization</td><td>Role-based endpoint access control (ADMIN / CORPORATE / INDIVIDUAL)</td></tr>
+  </table>
+
+  <div class="footer">
+    Storelytics — AI-Powered E-Commerce Analytics Platform<br>
+    Developed by <strong>Yusuf Fidan</strong> &nbsp;|&nbsp; April 2026
+  </div>
+</div>
+</body>
+</html>

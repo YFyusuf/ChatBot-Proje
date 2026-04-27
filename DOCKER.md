@@ -1,5 +1,28 @@
 # DataPulse Docker Runbook
 
+## Quick start without VS Code
+
+Open Docker Desktop first, then double-click:
+
+```text
+start-datapulse.bat
+```
+
+Open the app:
+
+```text
+http://127.0.0.1:4200/dashboard
+```
+
+Use these helper files from the project folder:
+
+```text
+start-datapulse.bat
+rebuild-datapulse.bat
+load-data-datapulse.bat
+stop-datapulse.bat
+```
+
 ## 1. Local secret files
 
 Create a root `.env` file for backend secrets:
@@ -101,3 +124,15 @@ docker compose up -d --build backend
 docker compose up -d --build ai-agent
 docker compose up -d --build frontend
 ```
+
+## 6. Sharing with someone else
+
+This is not a static-only website. It needs PostgreSQL, Spring Boot, the Python AI agent, Stripe keys, and a Gemini key.
+
+For a friend to run it locally, send the project folder without real `.env` files. They need Docker Desktop, then they create their own `.env` files and run:
+
+```powershell
+docker compose up -d --build backend ai-agent frontend
+```
+
+For a friend to view it from the internet without installing Docker, deploy it to a real host or use a tunnel setup that exposes frontend, backend, and AI together. A frontend-only link will not work because the browser must also reach the backend and AI services.

@@ -283,6 +283,62 @@
   margin-bottom: 1.5rem;
 }
 
+/* ── Customer Form ───────────────────────────── */
+.customer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+
+  &:focus {
+    outline: none;
+    border-color: var(--primary-400, #60a5fa);
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
+  }
+
+  &.invalid {
+    border-color: #f87171;
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.15);
+  }
+
+  &::placeholder { color: #64748b; }
+}
+
+.field-error {
+  color: #fca5a5;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
 /* ── Back Link ───────────────────────────────── */
 .back-link {
   display: block;

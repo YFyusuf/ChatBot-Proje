@@ -17,12 +17,21 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        upsertDemoUser("admin@datapulse.com", "Admin", "User", "admin123", Role.ADMIN);
-        upsertDemoUser("corporate@datapulse.com", "Corporate", "Owner", "corporate123", Role.CORPORATE);
-        upsertDemoUser("user@datapulse.com", "Demo", "Customer", "user123", Role.INDIVIDUAL);
+        // Demo admin kullanicisini varsayilan magazaya bagli tutuyoruz ki
+        // AI, analytics ve benzeri ekranlarda oturum dusmeden calisabilsin.
+        upsertDemoUser("admin@datapulse.com", "Admin", "User", "admin123", Role.ADMIN, 1L);
+        upsertDemoUser("corporate@datapulse.com", "Corporate", "Owner", "corporate123", Role.CORPORATE, 1L);
+        upsertDemoUser("user@datapulse.com", "Demo", "Customer", "user123", Role.INDIVIDUAL, 1L);
     }
 
-    private void upsertDemoUser(String email, String firstName, String lastName, String password, Role role) {
+    private void upsertDemoUser(
+            String email,
+            String firstName,
+            String lastName,
+            String password,
+            Role role,
+            Long storeId
+    ) {
         User user = userRepository.findByEmail(email)
                 .orElse(User.builder().email(email).build());
 
@@ -30,8 +39,9 @@ public class DataInitializer implements CommandLineRunner {
         user.setLastName(lastName);
         user.setPassword(passwordEncoder.encode(password));
         user.setRole(role);
+        user.setStoreId(storeId);
 
         userRepository.save(user);
-        System.out.printf("Demo user ready: %s / %s%n", email, password);
+        System.out.printf("Demo user ready: %s / %s (store_id=%s)%n", email, password, storeId);
     }
 }
